@@ -1,0 +1,11 @@
+{
+  "Name": "Móvil del Valle",
+  "Author": "d3lion",
+  "Version": "0.2.0",
+  "Description": "Una tienda de electrónica en la montaña, un vecino nuevo y un móvil con apps.",
+  "UniqueID": "d3lion.StardewMovil",
+  "EntryDll": "StardewMovil.dll",
+  "MinimumApiVersion": "4.1.0",
+  "UpdateKeys": [ "UpdateManifest:https://raw.githubusercontent.com/d3lion/StardewMods/main/actualizaciones.json@d3lion.StardewMovil" ],
+  "Dependencies": [ { "UniqueID": "BlocNotas.StardewBlocNotas", "IsRequired": false } ]
+}

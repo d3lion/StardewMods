@@ -1,0 +1,28 @@
+# Móvil del Valle
+
+Elio, un antiguo empleado de Joja que habla poco de ello, ha abierto un taller de electrónica en la montaña, al este de la casa de Robin.
+
+## Conseguir el móvil
+
+1. A partir del segundo día recibirás una carta de Elio.
+2. Llévale 3 lingotes de cobre.
+3. Cómprale el móvil en el mostrador por 2.000 o. Atiende de 9:00 a 17:00, menos los domingos.
+
+El móvil aparece arriba a la izquierda. Ábrelo con `P` o con el ratón. En cooperativo cada jugador tiene su encargo, su móvil y sus apps.
+
+## Apps
+
+| App | Precio | Qué muestra |
+|---|---|---|
+| Notas | Gratis | Tu [Bloc de Notas](../StardewBlocNotas/), si lo tienes instalado |
+| Calendario | 500 o | Cumpleaños y festivales |
+| Horarios | 750 o | Qué tiendas están abiertas y quién atiende |
+| Carpintería | 1.000 o | Precios, materiales y horario de Robin |
+| IPTV | 1.250 o | Los programas de la tele del día |
+| Peces, Minerales, Vecinos | 1.500 o cada una | Enciclopedias |
+
+## Personalizar
+
+- `config.json`: tecla (`AbrirMovil`) y posición del icono (`IconoX`, `IconoY`).
+- `assets/elio.json`: diálogos, rutina y textos de Elio.
+- `arte/`: scripts de Python que dibujan los gráficos y el mapa. También puedes editar los PNG de `assets/` directamente.
