@@ -1,205 +1,199 @@
 """Dibuja el retrato y el muñeco de Elio en assets/. Uso: python personaje.py"""
 from pathlib import Path
-from PIL import Image, ImageDraw
+from lienzo import Lienzo, border, curve, lock, oval, poly, solid
 
 OUT = Path(__file__).parent.parent / "assets"
-LINE = (52, 26, 40)
-SKIN, SKIN_D, SKIN_DD, SKIN_L = (226, 160, 116), (196, 122, 90), (158, 88, 74), (246, 192, 146)
-HAIR, HAIR_D, HAIR_L, HAIR_LL = (74, 50, 62), (50, 32, 48), (108, 74, 78), (150, 108, 98)
-COAT, COAT_D, COAT_L = (52, 92, 104), (36, 62, 80), (84, 134, 138)
-SHIRT, SHIRT_D = (222, 208, 184), (180, 156, 146)
-ORANGE, ORANGE_D = (236, 134, 48), (178, 84, 42)
-WHITE, IRIS, IRIS_D = (250, 244, 232), (84, 146, 122), (38, 74, 78)
+# De oscuro a claro. Los contornos llevan color, como en el juego: nunca negro puro.
+SKIN = ((104, 28, 52), (190, 78, 72), (236, 134, 98), (252, 186, 130), (255, 214, 162))
+HAIR = ((36, 12, 34), (66, 28, 50), (100, 46, 56), (144, 74, 60), (194, 118, 76))
+GREY = ((38, 12, 32), (92, 72, 100), (150, 138, 160), (206, 200, 212), (244, 240, 244))
+COAT = ((8, 26, 46), (18, 62, 82), (26, 100, 112), (52, 146, 142), (124, 204, 176))
+LINING = ((8, 26, 46), (96, 54, 46), (152, 92, 60), (204, 142, 84), (238, 190, 122))
+SHIRT = ((66, 48, 78), (142, 124, 146), (204, 192, 194), (240, 234, 222), (255, 252, 240))
+ORANGE = ((94, 22, 24), (188, 66, 22), (242, 128, 28), (255, 184, 66), (255, 236, 156))
+PAD = ((24, 14, 34), (44, 32, 58), (70, 56, 86), (106, 92, 122), (150, 138, 160))
+LIP, MOUTH, TEETH = (168, 66, 70), (92, 22, 42), (255, 248, 236)
+EYE = {"K": (44, 14, 34), "k": (104, 28, 52), "W": (250, 252, 250), "B": (164, 190, 214), "I": (56, 146, 122), "i": (24, 84, 88), "P": (16, 24, 40), "d": SKIN[2], "D": SKIN[1], "m": SKIN[3], "h": (150, 226, 190)}
 
-
-def outline(im, color=LINE):
-    px = im.load()
-    edge = [(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3] and any(
-        0 <= x + a < im.width and 0 <= y + b < im.height and not px[x + a, y + b][3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-    for p in edge:
-        px[p] = color + (255,)
+# Ojo derecho de la imagen; el otro es su reflejo.
+EYES = {
+    "neutro":   ("..KKKKK.", ".KkkkkkK", ".dBiPiBK", "..WIPIW.", "...DDDd."),
+    "contento": ("........", "..KKKKK.", ".KkdddkK", ".Kd...dK", "...ddd.."),
+    "triste":   ("...KKKK.", ".KKkkkkK", ".dBiPiBK", "..WIPhW.", "..dDDDd."),
+    "serio":    ("........", ".KKKKKKK", ".dBiPiBK", "..WIPIW.", "...DDDd."),
+    "sonrojo":  ("..KKKKK.", ".KdddddK", ".dBiPiBK", "..WIPhW.", "...ddd.."),
+    "enfado":   (".KK.....", ".KKKKKKK", "..BiPiBK", "..WIPIW.", "...DDDd."),
+}
+BROWS = {      # x desde el centro, y
+    "neutro": ((4, 23), (8, 22), (12, 23)), "contento": ((4, 21), (8, 19), (12, 21)), "triste": ((4, 20), (8, 22), (12, 24)),
+    "serio": ((3, 24), (8, 22), (12, 22)), "sonrojo": ((4, 21), (8, 20), (12, 22)), "enfado": ((3, 25), (8, 22), (12, 20)),
+}
 
 
 def portrait(mood):
-    im = Image.new("RGBA", (64, 64)); d = ImageDraw.Draw(im)
-    P = lambda pts, c: d.polygon(pts, fill=c)
-    L = lambda pts, c: d.line(pts, fill=c)
-    # Chaqueta, camiseta y cuello
-    P([(3, 63), (6, 54), (13, 49), (24, 45), (40, 45), (51, 49), (58, 54), (61, 63)], COAT)
-    P([(3, 63), (6, 54), (12, 50), (14, 63)], COAT_D); P([(50, 63), (52, 50), (58, 54), (61, 63)], COAT_D)
-    L([(9, 53), (18, 48)], COAT_L); L([(46, 48), (54, 52)], COAT_L); L([(10, 54), (17, 50)], COAT_L)
-    P([(24, 45), (40, 45), (37, 63), (27, 63)], SHIRT); P([(24, 45), (40, 45), (34, 54), (30, 54)], SHIRT_D)
-    P([(22, 44), (27, 49), (27, 63), (20, 63)], COAT_L); P([(42, 44), (37, 49), (37, 63), (44, 63)], COAT_L)
-    L([(27, 49), (27, 63)], LINE); L([(37, 49), (37, 63)], LINE); L([(20, 52), (20, 63)], COAT_D); L([(44, 52), (44, 63)], COAT_D)
-    P([(26, 38), (38, 38), (39, 47), (32, 53), (25, 47)], SKIN_D); P([(26, 40), (38, 40), (36, 46), (28, 46)], SKIN_DD)
-    # Auriculares al cuello
-    for s in (0, 1):
-        m = (lambda x: 63 - x) if s else (lambda x: x)
-        P([(m(17), 42), (m(22), 42), (m(24), 47), (m(24), 54), (m(19), 55), (m(16), 51)], LINE)
-        P([(m(18), 43), (m(21), 43), (m(23), 47), (m(23), 53), (m(19), 54), (m(17), 50)], ORANGE)
-        L([(m(18), 45), (m(18), 50)], (250, 176, 88)); L([(m(23), 48), (m(23), 53), (m(20), 54)], ORANGE_D)
-    # Orejas y cara
-    for x0 in (14, 45):
-        d.ellipse((x0, 25, x0 + 4, 33), fill=SKIN_D); d.point((x0 + 2, 29), SKIN_DD)
-    P([(17, 16), (46, 16), (47, 27), (46, 34), (42, 40), (36, 45), (27, 45), (21, 40), (17, 34), (16, 27)], SKIN)
-    P([(46, 18), (47, 27), (46, 34), (42, 40), (36, 45), (31, 45), (38, 41), (42, 34), (43, 24)], SKIN_D)
-    L([(18, 26), (18, 32)], SKIN_L); L([(19, 33), (20, 36)], SKIN_L)
-    # Barba de varios días
-    for y in range(35, 45):
-        for x in range(19, 45):
-            if im.getpixel((x, y))[:3] in (SKIN, SKIN_D) and (x + y) % 2 == 0 and (y > 40 or x < 22 + (y - 35) // 2 or x > 41 - (y - 35) // 2 or (y == 36 and 28 < x < 36)):
-                d.point((x, y), SKIN_DD if x > 38 else (178, 118, 92))
+    im = Lienzo(64, 64)
+    mirror = lambda pts: [(63 - x, y) for x, y in pts]
+    # Pelo de la nuca
+    im.fill(poly(curve([(18, 14), (31, 8), (46, 14), (47, 30), (43, 36), (21, 36), (17, 30)])), HAIR[0])
+
+    # Chaqueta
+    solid(im, poly(curve([(1, 70), (3, 59), (9, 53), (20, 48), (32, 46), (43, 48), (54, 53), (60, 59), (62, 70)])), COAT, depth=3)
+    for pts in ([(10, 63), (12, 59), (11, 56)], [(52, 63), (50, 59), (52, 56)]): im.path(pts, COAT[0])
+    for pts in ([(6, 58), (9, 56), (14, 53)], [(47, 53), (51, 55), (54, 58)]): im.path(pts, COAT[4])
+    for x, y in ((14, 58), (16, 61), (15, 62), (13, 61), (46, 60), (48, 62), (45, 62), (56, 61), (55, 63), (7, 62)): im.dot(x, y, COAT[1])
+    # Camiseta
+    im.fill(poly([(23, 48), (40, 48), (38, 64), (25, 64)]), SHIRT[3])
+    im.fill(poly([(34, 50), (40, 48), (38, 64), (35, 64)]), SHIRT[2])
+    for pts in ([(27, 57), (29, 60), (29, 63)], [(35, 55), (34, 59)]): im.path(pts, SHIRT[2])
+    im.path([(36, 57), (36, 63)], SHIRT[1])
+    # Cuello
+    neck = poly([(25, 38), (38, 38), (39, 47), (36, 52), (31, 54), (27, 52), (24, 47)])
+    im.fill(neck, SKIN[3])
+    im.fill({p for p in neck if p[1] < 45 or p[0] > 35 or (p[1] == 45 and p[0] % 2)}, SKIN[2])
+    im.fill({p for p in neck if p[1] < 43 or p[0] > 37}, SKIN[1])
+    im.path([(24, 47), (27, 52), (31, 54), (36, 52), (39, 47)], SHIRT[1]); im.path([(24, 48), (27, 53), (31, 55), (36, 53), (39, 48)], SHIRT[4])
+    # Solapas con forro de borrego
+    for side, pts in enumerate(([(20, 45), (24, 46), (26, 54), (28, 64), (20, 64), (17, 52)], mirror([(20, 45), (24, 46), (26, 54), (28, 64), (20, 64), (17, 52)]))):
+        solid(im, poly(pts), LINING, depth=1 + side)
+        for x, y in ((21, 53), (23, 57), (21, 60), (24, 61), (22, 63)): im.dot(63 - x if side else x, y, LINING[4 - side])
+
+    # Auriculares al cuello: diadema por detrás, almohadilla y casco
+    for side in (0, 1):
+        m = (lambda x: 63 - x) if side else (lambda x: x)
+        band = curve([(m(23), 40), (m(20), 42), (m(18), 47)], False)
+        for x, y in band:
+            for k in range(3): im.dot(round(x) + (k if not side else -k), round(y), (PAD[0], PAD[3], PAD[0])[k])
+        solid(im, oval(m(22), 51, 3.4, 5.6), PAD, depth=1)
+        solid(im, oval(m(18), 51, 4.2, 6.2), ORANGE, depth=2)
+        im.fill(border(oval(m(17.5) if not side else 45.5, 51, 2.3, 3.4)), ORANGE[1])
+        im.path([(m(16) - side, 46), (m(15) - side, 48)], ORANGE[4])
+        im.dot(17 if not side else 46, 51, TEETH)
+
+    # Orejas
+    for side in (0, 1):
+        m = (lambda x: 63 - x) if side else (lambda x: x)
+        ear = {(m(x), y) for x, y in poly(curve([(18, 25), (21, 26), (22, 33), (19, 32), (17, 28)]))}
+        im.fill(ear, SKIN[3 - side]); im.fill(border(ear), SKIN[0])
+        im.path([(m(19), 28), (m(20), 31)], SKIN[1])
+    # Cara
+    face = poly(curve([(21, 16), (31, 13), (42, 16), (43, 26), (42, 34), (39, 40), (35, 43.4), (28, 43.4), (24, 40), (21, 34), (20, 26)]))
+    im.fill(face, SKIN[3])
+    inner = face - border(face)
+    def shift(mask, dx, dy): return {(x + dx, y + dy) for x, y in mask}
+    im.fill(inner - shift(inner, -4, -1), SKIN[2]); im.fill(inner - shift(inner, -1, -1), SKIN[1])
+    im.fill({(x, y) for x, y in inner & poly(curve([(23, 26), (29, 25), (30, 33), (27, 36), (23, 33)]))}, SKIN[4])
+    im.fill({(x, y) for x, y in inner & poly(curve([(34, 28), (38, 29), (38, 33), (35, 34)]))}, SKIN[4])
+    im.fill({p for p in inner if p[1] < 22}, SKIN[2])           # sombra del flequillo
+    # Barba de varios días: tinte plano, un poco más oscuro en la mandíbula
+    jaw = {(x, y) for x, y in inner if y > 35 + (1 if 27 < x < 36 else 0) - max(0, (abs(x - 31.5) - 6)) * 1.1 and y > 30}
+    tint = {SKIN[4]: (232, 178, 138), SKIN[3]: (220, 160, 122), SKIN[2]: (196, 116, 96), SKIN[1]: (160, 72, 76)}
+    for p in jaw: im.dot(*p, tint.get(im.get(*p), im.get(*p)))
+    for x, y in ((25, 38), (27, 40), (37, 38), (35, 41), (29, 42), (33, 42), (39, 35), (24, 35), (31, 42)):
+        if (x, y) in jaw: im.dot(x, y, (190, 122, 102))
+    im.fill(border(face), SKIN[0])
     # Nariz
-    L([(32, 27), (33, 32)], SKIN_D); L([(30, 34), (33, 34)], SKIN_DD); d.point((31, 32), SKIN_L); d.point((31, 31), SKIN_L)
-    # Ojos
-    down = mood in ("triste",)
-    for ex in (21, 35):
-        if mood == "contento":
-            L([(ex, 28), (ex + 2, 26), (ex + 5, 26), (ex + 7, 28)], LINE); L([(ex + 2, 30), (ex + 5, 30)], SKIN_D)
-        else:
-            d.rectangle((ex + 1, 26, ex + 6, 30), fill=WHITE)
-            ix = ex + 2 + (1 if mood == "serio" else 0); iy = 27 if down else 26
-            d.rectangle((ix, iy, ix + 3, 30), fill=IRIS); d.rectangle((ix, iy, ix + 3, iy + 1), fill=IRIS_D)
-            d.rectangle((ix + 1, iy + 1, ix + 2, iy + 3), fill=(28, 30, 44)); d.point((ix, iy + 1), WHITE)
-            L([(ex, 26), (ex + 1, 25), (ex + 6, 25), (ex + 7, 26)], LINE); L([(ex + 2, 31), (ex + 5, 31)], SKIN_DD)
-            if mood in ("neutro", "serio", "triste"):
-                L([(ex + 1, 26), (ex + 6, 26)], (112, 62, 62))      # párpado cansado
-            L([(ex + 2, 33), (ex + 5, 33)], SKIN_D)
-    brow = {"neutro": (22, 22, 22), "contento": (22, 20, 21), "triste": (23, 21, 19), "serio": (21, 22, 24), "sonrojo": (22, 20, 20), "enfado": (20, 22, 24)}[mood]
-    for s in (0, 1):
-        m = (lambda x: 63 - x) if s else (lambda x: x)
-        pts = [(m(20), brow[0]), (m(24), brow[1]), (m(28), brow[2])]
-        L(pts, HAIR_D); L([(x, y - 1) for x, y in pts], HAIR)
+    im.path([(33, 25), (33, 29), (34, 32)], SKIN[2]); im.path([(33, 26), (33, 28)], SKIN[1])
+    im.path([(30, 33), (31, 34), (33, 34), (34, 33)], SKIN[1]); im.dot(32, 34, SKIN[0]); im.path([(31, 29), (31, 32)], SKIN[4]); im.dot(29, 32, SKIN[2])
+    # Ojos y cejas
+    im.stamp(34, 24, EYES[mood], EYE); im.stamp(22, 24, EYES[mood], EYE, True)
+    if mood != "contento":
+        for x in (23, 35): im.dot(x + 2, 26, EYE["h"] if mood == "sonrojo" else EYE["i"])
+    for s in (-1, 1):
+        pts = [(31 + (x if s > 0 else 1 - x), y) for x, y in BROWS[mood]]
+        im.path([(x, y + 1) for x, y in pts[:2]], HAIR[1]); im.path(pts, HAIR[0])
     # Boca
-    {"neutro": lambda: L([(29, 39), (34, 39), (35, 38)], (116, 52, 56)),
-     "contento": lambda: (P([(27, 37), (37, 37), (34, 41), (30, 41)], (116, 46, 56)), L([(28, 38), (36, 38)], WHITE)),
-     "triste": lambda: L([(28, 40), (30, 39), (34, 39), (36, 40)], (116, 52, 56)),
-     "serio": lambda: L([(29, 39), (35, 39)], (116, 52, 56)),
-     "sonrojo": lambda: L([(28, 38), (30, 39), (34, 39), (36, 37)], (116, 52, 56)),
-     "enfado": lambda: (d.rectangle((28, 38, 36, 40), fill=(116, 46, 56)), L([(29, 39), (35, 39)], WHITE))}[mood]()
+    if mood == "neutro": im.path([(28, 38), (34, 38)], LIP); im.dot(35, 37, SKIN[1]); im.path([(30, 40), (33, 40)], (196, 116, 96))
+    if mood == "serio": im.path([(28, 38), (35, 38)], LIP); im.dot(27, 39, SKIN[1]); im.path([(30, 40), (33, 40)], (196, 116, 96))
+    if mood == "triste": im.path([(27, 39), (29, 38), (34, 38), (36, 39)], LIP); im.path([(30, 40), (33, 40)], (176, 96, 88))
+    if mood == "sonrojo": im.path([(27, 37), (29, 38), (33, 38), (36, 36)], LIP); im.path([(30, 40), (33, 40)], (196, 116, 96))
+    if mood == "contento":
+        im.stamp(26, 36, ("m........m", "mMMMMMMMMm", ".mTTTTTTm.", "..mLLLLm..", "...mmmm..."), {"m": MOUTH, "M": MOUTH, "T": TEETH, "L": (216, 92, 88)})
+    if mood == "enfado":
+        im.stamp(27, 37, (".mmmmmmm.", "mTTTTTTTm", "mMTTMTTMm", ".mmmmmmm."), {"m": MOUTH, "M": (190, 170, 176), "T": TEETH})
     if mood in ("sonrojo", "contento"):
-        c = (232, 116, 100) if mood == "sonrojo" else (234, 142, 110)
-        for x0 in (19, 38):
-            for i in range(6):
-                d.line((x0 + i, 34, x0 + i, 32), fill=c if i % 2 == 0 or mood == "contento" else SKIN)
-    # Pelo revuelto
-    P([(12, 30), (10, 22), (12, 13), (17, 7), (15, 4), (23, 5), (28, 1), (32, 4), (39, 1), (41, 5), (49, 6), (48, 9), (53, 15), (53, 24), (51, 31),
-       (48, 27), (47, 20), (44, 23), (42, 16), (38, 21), (35, 15), (30, 22), (27, 17), (22, 23), (20, 18), (17, 24), (15, 30)], HAIR)
-    P([(12, 30), (10, 22), (12, 14), (15, 12), (14, 20), (17, 24), (15, 30)], HAIR_D)
-    P([(53, 15), (53, 24), (51, 31), (48, 27), (47, 20), (49, 13)], HAIR_D)
-    for a, b in (((22, 23), (20, 18)), ((30, 22), (27, 17)), ((38, 21), (35, 15)), ((44, 23), (42, 16))):
-        L([a, b], HAIR_D); L([(a[0] + 1, a[1]), (b[0] + 8, b[1] - 2)], HAIR_D)
-    for pts in ([(16, 15), (20, 9), (26, 6)], [(17, 17), (21, 12), (27, 9)], [(29, 13), (34, 8), (40, 7)], [(31, 15), (36, 11), (42, 9)], [(44, 13), (47, 12), (50, 16)]):
-        L(pts, HAIR_L)
-    L([(20, 10), (24, 7)], HAIR_LL); L([(34, 9), (38, 8)], HAIR_LL); L([(18, 15), (20, 13)], HAIR_LL)
-    L([(41, 6), (45, 11), (46, 17)], (176, 164, 168)); L([(42, 6), (46, 11)], (136, 122, 132))   # mechón canoso
-    outline(im)
+        c = (244, 112, 98) if mood == "sonrojo" else (246, 148, 108)
+        for x0 in (22, 36):
+            for i in range(5):
+                im.dot(x0 + i, 31, c)
+                if i % 2 == 0 or mood == "sonrojo": im.dot(x0 + i, 32, c)
+    if mood == "enfado": im.path([(32, 21), (32, 23)], SKIN[1])
+
+    # Pelo: masa oscura y mechones encima, de atrás hacia delante
+    im.fill(poly(curve([(17, 26), (15, 17), (19, 9), (28, 4), (38, 4), (46, 9), (49, 17), (47, 27), (44, 22), (42, 18), (31, 16), (22, 18), (20, 23)])), HAIR[0])
+    for pts, w in (([(17, 17), (15, 23), (18, 31)], 2.6), ([(46, 16), (49, 23), (45, 31)], 2.6),
+                   ([(20, 12), (13, 15), (11, 21)], 3), ([(44, 12), (51, 15), (53, 21)], 3), ([(20, 9), (14, 9), (10, 13)], 2.8), ([(43, 9), (50, 9), (54, 13)], 2.8),
+                   ([(28, 8), (22, 4), (16, 5)], 3), ([(37, 8), (43, 3), (49, 4)], 3), ([(32, 8), (31, 3), (27, 0)], 3), ([(34, 7), (37, 2), (42, 1)], 2.6),
+                   ([(24, 8), (18, 13), (17, 22)], 3.6), ([(40, 8), (46, 13), (47, 23)], 3.6)):
+        lock(im, pts, w, HAIR)
+    for pts, w, ramp in (([(27, 7), (20, 13), (22, 23)], 3.8, HAIR), ([(39, 7), (45, 12), (43, 22)], 3.6, HAIR), ([(31, 6), (25, 13), (27, 23)], 3.8, HAIR),
+                         ([(35, 5), (40, 10), (41, 21)], 4.2, HAIR), ([(33, 5), (37, 11), (37, 20)], 3.6, HAIR), ([(38, 5), (43, 9), (42, 18)], 2.6, GREY), ([(35, 6), (30, 12), (34, 22)], 4, HAIR)):
+        lock(im, pts, w, ramp)
     return im
 
 
-PAL = {"#": LINE, "h": HAIR, "H": HAIR_D, "l": HAIR_L, "s": SKIN, "S": SKIN_D, "e": (30, 36, 50), "w": WHITE, "c": COAT, "C": COAT_D, "L": COAT_L,
-       "t": SHIRT, "o": ORANGE, "O": ORANGE_D, "p": (74, 66, 88), "P": (54, 46, 68), "b": (96, 58, 46), "B": (66, 38, 38), "g": (168, 156, 162)}
+PAL = {"0": HAIR[0], "h": HAIR[2], "H": HAIR[1], "l": HAIR[3], "y": HAIR[4], "g": GREY[3], "k": SKIN[0], "s": SKIN[3], "S": SKIN[2], "x": SKIN[4], "n": SKIN[1],
+       "e": (24, 40, 56), "w": (226, 240, 236), "z": COAT[0], "c": COAT[2], "C": COAT[1], "L": COAT[3], "f": LINING[3], "t": SHIRT[3], "T": SHIRT[2],
+       "o": ORANGE[2], "O": ORANGE[1], "q": ORANGE[3], "u": (34, 18, 42), "p": (92, 74, 112), "P": (62, 44, 80), "b": (152, 82, 46), "B": (98, 42, 38)}
 
-HEAD_DOWN = [
-    ".....##.##......",
-    "....#hh#hlg#....",
-    "...#hhllhhgh#...",
-    "..#hhlhhhhhhH#..",
-    "..#hhhhhhhhhH#..",
-    "..#hhHhhHhhHH#..",
-    "..#hHshHshsHH#..",
-    "..#Hs#sss#sSH#..",
-    "..#SsesssesS#...",
-    "...#ssssssSS#...",
-    "....#sSSsS#.....",
-    ".....##SS##.....",
-    "......#SS#......",
-]
-HEAD_UP = [
-    ".....##.##......",
-    "....#hh#hlg#....",
-    "...#hhllhhgh#...",
-    "..#hhlhhhhhhH#..",
-    "..#hlhhhhhhhH#..",
-    "..#hhhhhhhhHH#..",
-    "..#hhhhhhhhHH#..",
-    "..#HhhhhhhhHH#..",
-    "..#HhhhhhhHHH#..",
-    "...#HhhhHHHH#...",
-    "...#HHhHHHHH#...",
-    "....##HHHH##....",
-    "......#SS#......",
-]
-HEAD_RIGHT = [
-    ".....##.##......",
-    "....#hh#hlg#....",
-    "...#hhllhhgh#...",
-    "..#hhlhhhhhhh#..",
-    "..#hlhhhhhhhh#..",
-    "..#hhhhhhhhhh#..",
-    "..#Hhhhhhhshs#..",
-    "..#HhhShhss#s#..",
-    "..#HHhSSssses#..",
-    "...#HHHSsssss#..",
-    "....#HSSssss#...",
-    ".....##SSs##....",
-    "......#SS#......",
-]
-BODY_DOWN = ["....#oCttCo#....", "...#LoOttOoC#...", "..#LccOttOccC#..", "..#cccCttCccC#..", "..#c#cCttCc#C#..", "..#c#cCttCc#C#..", "..#c#cCttCc#C#..",
-             "..#s#cCttCc#S#..", "...##CCttCC##...", "....#PPPPPP#....", "....#pppPpp#....", "....#pp##pP#....", "....#pp##pP#....", "....#pp##pP#....", "....#bb##bB#....", "....####.###...."]
-BODY_UP = ["....#oOOOOo#....", "...#LcooooCC#...", "..#LcccccccCC#..", "..#ccccccccCC#..", "..#c#ccccCC#C#..", "..#c#ccccCC#C#..", "..#c#ccccCC#C#..",
-           "..#s#ccccCC#S#..", "...##CCCCCC##...", "....#PPPPPP#....", "....#ppPPpP#....", "....#pp##pP#....", "....#pp##pP#....", "....#pp##pP#....", "....#bb##bB#....", "....####.###...."]
-BODY_RIGHT = [".....#OooC#.....", "....#CcOoct#....", "....#CccLct#....", "....#CcLLct#....", "....#CcLcct#....", "....#CcLcct#....", "....#CcLcct#....",
-              "....#CCsSct#....", "....#CCCCCC#....", ".....#PPPp#.....", ".....#Pppp#.....", ".....#Pppp#.....", ".....#Pppp#.....", ".....#Pppp#.....", ".....#Bbbb#.....", ".....######....."]
+HEAD_DOWN = ["......00.0......", "....00hl0h00....", "...0hllhlgl0....", "..0hlyhhhhgh00..", "..0hlhhhhhlhH0..", ".0hhhhlhhhhhHH0.", "..0hhHhhHhhHH0..", "..0HHsHshsHHH0..",
+             "..0Hk00ss00kH0..", "..0kswessewSk0..", "...ksssssssSk...", "....kssSSsSk....", ".....kkSSkk....."]
+HEAD_UP = ["......00.0......", "....00hl0h00....", "...0hllhhll0....", "..0hlyhhhlhh00..", "..0hlhhlhhhhH0..", ".0hhhhlhhhhhHH0.", "..0hhhlhhhHhH0..", "..0hhhhhhhHhH0..",
+           "..0HhHhhHhHHH0..", "..0HHhHhHhHHH0..", "...0HHhHHHHH0...", "....0HHHHHH0....", ".....0kSSk0....."]
+HEAD_RIGHT = ["......00.0......", "....00hh0h0.....", "...0hhllhhg00...", "..0hhlyhhhhgh0..", "..0hlhhhhhhhh0..", "..0hhhhhHhhhhH0.", "..0HhhhHhhHhH0..", "..0HHhHHnshHs0..",
+              "..0HHHkSss00sk..", "...0HSnSssewsk..", "...0HkSssssssk..", "....0kSssSSSk...", ".....kkSSkkk...."]
+BODY_DOWN = ["....zoOnSOoz....", "...zCqottoOCz...", "..zLcCfttfCcCz..", "..zLczfttfzCCz..", "..zczcfttfCzCz..", "..zczcfttfCzCz..", "..zCzcfttfCzCz..", "..kszcfTTfCzSk..",
+             "..kSzCfTTfCzSk..", "...kzPPPPPPzk...", "....upppPpPu....", "....uppuupPu....", "....uppuupPu....", "....uppuupPu....", "....kbbkkbBk....", "....kkkk.kkkk..."]
+BODY_UP = ["....zoOOOOoz....", "...zCqoooooCz...", "..zLccLcccCcCz..", "..zLzcccccCzCz..", "..zczcccccCzCz..", "..zczcccccCzCz..", "..zCzccccCCzCz..", "..kszcccCCCzSk..",
+           "..kSzCCCCCCzSk..", "...kzPPPPPPzk...", "....upppPpPu....", "....uppuupPu....", "....uppuupPu....", "....uppuupPu....", "....kbbkkbBk....", "....kkkk.kkkk..."]
+BODY_RIGHT = [".....zOonoz.....", "....zCqoOftz....", "....zcLcCftz....", "....zzccCftz....", "....zLcCzftz....", "....zLcCzftz....", "....zcCCzftz....", "....zkssknTz....",
+              "....zCkkCCCz....", ".....zPPPPu.....", ".....uPpppu.....", ".....uPpppu.....", ".....uPpppu.....", ".....uPpppu.....", ".....kBbbbk.....", ".....kkkkkk....."]
 
 
 def paint(rows):
-    im = Image.new("RGBA", (16, 32))
+    im = Lienzo(16, 32)
     for y, row in enumerate(rows):
-        assert len(row) == 16, (y, row)
-        for x, ch in enumerate(row):
-            if ch != ".":
-                im.putpixel((x, y + 32 - len(rows)), PAL[ch] + (255,))
+        assert len(row) == 16, (y, row, len(row))
+    im.stamp(0, 32 - len(rows), rows, PAL)
     return im
 
 
 def frames(head, body, side=False):
-    stand = paint(head + body)
-    out = [stand]
+    """Quieto, paso izquierdo, quieto y paso derecho, como los personajes del juego."""
+    out = [paint(head + body)]
     for step in (0, 1):
         rows = list(body)
         if side:
-            rows[11:] = (["....#PP#pp#.....", "...#PPP##pp#....", "...#PP#.#pp#....", "...#BB#.#bbb#...", "...####.#####..."] if step == 0 else
-                         [".....#PPpp#.....", ".....#Pppp#.....", "....#PP#pp#.....", "....#BB#bbb#....", "....########...."])
-            rows[4:8] = (["....#CLccct#....", "...#CLLccct#....", "...#sLcccct#....", "....##cccct#...."] if step == 0 else
-                         ["....#CccLct#....", "....#CccLLc#....", "....#CcccLs#....", "....#CccccS#...."])
+            rows[10:] = [[".....uPpppu.....", "....uPPpppu.....", "....uPPuppPu....", "...uPPu.uppu....", "...kBBk.kbbbk...", "...kkkk.kkkkk..."],
+                         [".....uppPPu.....", "....upppPPu.....", "....uppuPPPu....", "...uppu.uPPu....", "...kbbk.kBBBk...", "...kkkk.kkkkk..."]][step]
+            rows[4:9] = [["...zLcCzCftz....", "...zLcCzCftz....", "..kszCzcCftz....", "..kSkzcCCfTz....", "...kzCCCCCCz...."],
+                         ["....zcLcCzftz...", "....zcCLcCzk....", "....zcCzCCssk...", "....zcCczzkSk...", "....zCCCCCkk...."]][step]
         else:
-            short = ["....#bb##pP#....", "....####.pP#....", "........#bB#....", "........####...."]
-            if step:
-                short = ["....#pp##bB#....", "....#pp.####....", "....#bb#........", "....####........"]
-            rows[12:] = short
-            arm = 3 if step == 0 else 12
-            for r in (7,):
-                line = list(rows[r]); line[arm if step else 3] = "#" if step else line[3]; rows[r] = "".join(line)
-        walk = paint(head + rows)
-        bobbed = Image.new("RGBA", (16, 32)); bobbed.paste(walk.crop((0, 1, 16, 18)), (0, 2)); bobbed.paste(walk.crop((0, 19, 16, 32)), (0, 19))
-        out.append(bobbed)
+            legs = ["....upppPpPu....", "....uppuupPu....", "....uppukbBk....", "....uppukkkk....", "....kbbk........", "....kkkk........"]
+            rows[10:] = legs if step == 0 else ["....upppPpPu....", "....uppuupPu....", "....kbbkupPu....", "....kkkkupPu....", "........kbBk....", "........kkkk...."]
+            low, high = rows[6], rows[8]
+            if step == 0:      # un brazo sube y el otro baja
+                rows[6] = "..ks" + low[4:]; rows[7] = "..kS" + rows[7][4:]; rows[8] = "...k" + high[4:]; rows[9] = "....zPPPPPPzSk.."
+            else:
+                rows[6] = low[:12] + "Sk.."; rows[8] = high[:12] + "k..."; rows[9] = "..kSzPPPPPPz...."
+        del rows[3]            # al dar el paso, el cuerpo baja un píxel
+        out.append(paint(head + rows))
     return [out[0], out[1], out[0], out[2]]
 
 
 def main():
     OUT.mkdir(exist_ok=True)
-    sheet = Image.new("RGBA", (128, 192))
+    sheet = Lienzo(128, 192)
     for i, mood in enumerate(("neutro", "contento", "triste", "serio", "sonrojo", "enfado")):
-        sheet.paste(portrait(mood), (i % 2 * 64, i // 2 * 64))
+        sheet.paste(portrait(mood), i % 2 * 64, i // 2 * 64)
     sheet.save(OUT / "elio_retrato.png")
     down, right, up = frames(HEAD_DOWN, BODY_DOWN), frames(HEAD_RIGHT, BODY_RIGHT, True), frames(HEAD_UP, BODY_UP)
-    left = [f.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for f in right]
-    sprite = Image.new("RGBA", (64, 32 * 14))
+    left = [f.flip() for f in right]
+    sprite = Lienzo(64, 32 * 14)
     for row in range(14):      # las filas extra repiten las básicas: el juego puede pedir fotogramas altos
         for col, frame in enumerate((down, right, up, left)[row % 4]):
-            sprite.paste(frame, (col * 16, row * 32))
+            sprite.paste(frame, col * 16, row * 32)
     sprite.save(OUT / "elio.png")
 
 
-main()
+if __name__ == "__main__":
+    main()
