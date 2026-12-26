@@ -19,7 +19,7 @@ public sealed class ModEntry : Mod
     public const string LetterId = Id + "_Carta";
     private const string TextureName = "Mods/" + Id + "/Trasplantador";
 
-    /// <summary>Planta elegida. Sigue en su sitio hasta que se elige el destino, así que cancelar nunca la pierde.</summary>
+    /// <summary>Planta elegida. Sigue en su sitio hasta que se elige el destino, aunque sea en otro mapa, así que cancelar nunca la pierde.</summary>
     private sealed record Selection(GameLocation Location, Vector2 Tile, Crop Crop);
 
     // 16x16: # borde, h/H mango, m/M metal, t/T tierra, v/V planta, . transparente
@@ -56,6 +56,7 @@ public sealed class ModEntry : Mod
         helper.Events.GameLoop.DayEnding += (_, _) => this.Selected.Value = null;
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => this.Selected.ResetAllScreens();
         helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
+        helper.Events.Player.Warped += this.OnWarped;
         helper.Events.Input.ButtonPressed += this.OnButtonPressed;
         helper.Events.Display.RenderedWorld += this.OnRenderedWorld;
     }
@@ -75,7 +76,7 @@ public sealed class ModEntry : Mod
                 ClassName = "GenericTool",
                 Name = ToolId,
                 DisplayName = "Trasplantador",
-                Description = "Mueve un cultivo a otra tierra arada sin perder su crecimiento. Primero la planta, luego el destino.",
+                Description = "Mueve un cultivo a otra tierra arada o a una maceta, también en otro lugar, sin perder su crecimiento. Primero la planta, luego el destino.",
                 Texture = TextureName,
                 SpriteIndex = 0,
                 MenuSpriteIndex = 0,
@@ -102,7 +103,7 @@ public sealed class ModEntry : Mod
         {
             e.Edit(asset => asset.AsDictionary<string, string>().Data[LetterId] =
                 "Hola, @:^Veo que la granja va en serio, así que te aviso antes que a nadie.^^"
-                + "Me han llegado unos trasplantadores. Con uno puedes sacar un cultivo con su cepellón y llevarlo a otra tierra arada, "
+                + "Me han llegado unos trasplantadores. Con uno puedes sacar un cultivo con su cepellón y llevarlo a otra tierra arada o a una maceta, aunque sea dentro de casa, "
                 + "sin que pierda ni un día de crecimiento.^^Los tengo en la tienda.^^   -Pierre[#]Trasplantador");
         }
     }
@@ -118,14 +119,33 @@ public sealed class ModEntry : Mod
     private static bool HoldingTool => Game1.player.CurrentTool?.QualifiedItemId == "(T)" + ToolId;
 
     /// <summary>Si la planta elegida sigue en su sitio y el jugador sigue en condiciones de moverla.</summary>
-    private static bool IsValid(Selection s) =>
-        HoldingTool && !Game1.eventUp && ReferenceEquals(Game1.currentLocation, s.Location)
+    private bool IsValid(Selection s) =>
+        HoldingTool && !Game1.eventUp && this.IsReachable(s.Location)
         && ReferenceEquals(Transplant.DirtAt(s.Location, s.Tile)?.crop, s.Crop)
         && Transplant.CheckSource(s.Location, s.Tile) == null;
 
+    /// <summary>Si los cambios en ese mapa llegan a la partida: puede haberse demolido, y un invitado solo tiene al día los mapas activos.</summary>
+    private bool IsReachable(GameLocation location) =>
+        ReferenceEquals(location, Game1.currentLocation)
+        || (ReferenceEquals(location, Game1.getLocationFromName(location.NameOrUniqueName))
+            && (Context.IsOnHostComputer || this.Helper.Multiplayer.GetActiveLocations().Contains(location)));
+
+    private void OnWarped(object? sender, WarpedEventArgs e)
+    {
+        if (!e.IsLocalPlayer || this.Selected.Value is not { } selected || ReferenceEquals(selected.Location, e.NewLocation))
+            return;
+        if (this.IsValid(selected))
+            Game1.addHUDMessage(new HUDMessage("Marca dónde poner la planta elegida.") { noIcon = true, timeLeft = 2500f });
+        else
+        {
+            this.Selected.Value = null;
+            Game1.showRedMessage("La planta se queda donde estaba.");
+        }
+    }
+
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
-        if (this.Selected.Value is { } selected && (!Context.IsWorldReady || !IsValid(selected)))
+        if (this.Selected.Value is { } selected && (!Context.IsWorldReady || !this.IsValid(selected)))
             this.Selected.Value = null;
     }
 
@@ -160,8 +180,8 @@ public sealed class ModEntry : Mod
         GameLocation location = Game1.currentLocation;
         Game1.player.faceGeneralDirection(tile * 64f + new Vector2(32f));
 
-        Selection? selected = this.Selected.Value is { } s && IsValid(s) ? s : null;
-        if (selected != null && selected.Tile == tile)
+        Selection? selected = this.Selected.Value is { } s && this.IsValid(s) ? s : null;
+        if (selected != null && selected.Tile == tile && ReferenceEquals(selected.Location, location))
         {
             this.Cancel();
             return;
@@ -193,7 +213,7 @@ public sealed class ModEntry : Mod
             return;
         }
 
-        Transplant.Move(location, selected.Tile, tile);
+        Transplant.Move(selected.Location, selected.Tile, location, tile);
         this.Selected.Value = null;
         Game1.player.Stamina -= cost;
         location.playSound("dirtyHit", tile);
@@ -205,20 +225,23 @@ public sealed class ModEntry : Mod
 
     private void OnRenderedWorld(object? sender, RenderedWorldEventArgs e)
     {
-        if (this.Selected.Value is not { } selected || !Context.IsPlayerFree || !IsValid(selected))
+        if (this.Selected.Value is not { } selected || !Context.IsPlayerFree || !this.IsValid(selected))
             return;
 
-        DrawTile(e.SpriteBatch, selected.Tile, true);
+        GameLocation location = Game1.currentLocation;
+        bool atSource = ReferenceEquals(location, selected.Location);
+        if (atSource)
+            DrawTile(e.SpriteBatch, selected.Tile, true);
         Vector2 tile = this.Helper.Input.GetCursorPosition().GrabTile;
-        if (tile == selected.Tile || Transplant.DirtAt(selected.Location, tile) is not { } dirt)
+        if ((atSource && tile == selected.Tile) || Transplant.DirtAt(location, tile) is not { } dirt)
             return;
         // Sobre otra planta el clic cambia la elección: no es un destino, pero tampoco un error.
         if (dirt.crop != null)
             return;
-        bool allowed = Transplant.CheckTarget(selected.Location, tile, selected.Crop) == null;
+        bool allowed = Transplant.CheckTarget(location, tile, selected.Crop) == null;
         DrawTile(e.SpriteBatch, tile, allowed);
         if (allowed)
-            selected.Crop.drawWithOffset(e.SpriteBatch, tile, Color.White * 0.6f, 0f, new Vector2(32f));
+            selected.Crop.drawWithOffset(e.SpriteBatch, tile, Color.White * 0.6f, 0f, new Vector2(32f, Transplant.PotAt(location, tile) != null ? 8f : 32f));
     }
 
     private static void DrawTile(SpriteBatch batch, Vector2 tile, bool allowed)

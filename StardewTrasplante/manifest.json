@@ -1,7 +1,7 @@
 {
   "Name": "Trasplantador",
   "Author": "d3lion",
-  "Version": "1.0.0",
+  "Version": "1.1.0",
   "Description": "Una herramienta para mover tus cultivos de sitio sin perder su crecimiento.",
   "UniqueID": "d3lion.StardewTrasplante",
   "EntryDll": "StardewTrasplante.dll",

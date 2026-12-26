@@ -1,6 +1,6 @@
 # Trasplantador
 
-Una herramienta para mover un cultivo a otra tierra arada sin que pierda ni un día de crecimiento.
+Una herramienta para mover un cultivo a otra tierra arada o a una maceta, aunque sea en otro lugar, sin que pierda ni un día de crecimiento.
 
 Para instalarlo, sigue las [instrucciones generales](../README.md#instalar-en-windows).
 
@@ -11,16 +11,21 @@ Al llegar a nivel 3 de Agricultura, Pierre te escribe y lo pone a la venta en su
 ## Uso
 
 1. Con el trasplantador en la mano, haz clic en la planta. Se marca en verde y sigue en su sitio.
-2. Haz clic en la tierra arada y vacía de destino. Tienes que estar al lado, como con las demás herramientas.
+2. Ve al destino, en el mismo mapa o en otro: la casa, el invernadero, un cobertizo... No cambies de objeto por el camino.
+3. Haz clic en la tierra arada o en la maceta vacía. Tienes que estar al lado, como con las demás herramientas.
 
 Para cancelar, haz clic derecho, pulsa otra vez la misma planta o cambia de objeto. La planta no se mueve hasta el segundo clic: nunca se pierde.
 
 ## Reglas
 
 - Cada planta gasta 4 de energía. Cada nivel de Agricultura lo reduce un 5 %.
-- El fertilizante y el riego se quedan en la tierra original.
-- El destino tiene que estar en el mismo mapa: todavía no se puede pasar de la granja al invernadero.
-- No mueve plantas muertas, silvestres, cultivos gigantes, árboles, arbustos ni macetas.
+- El fertilizante y el riego se quedan en la tierra o la maceta original.
+- También saca plantas de las macetas, y las pasa de una a otra.
+- Al aire libre no deja plantar fuera de temporada, porque la planta moriría esa noche.
+- Sirve cualquier tierra arada, también en el pueblo o el bosque, aunque ahí no se pueda sembrar. Los emparrados no: cortarían el paso a los vecinos. Ara el hueco el mismo día: el juego borra por la noche la tierra vacía de esos sitios.
+- Si el juego prohíbe un cultivo en un sitio concreto, como un cactus al aire libre, te dice el motivo.
+- En cooperativo, los invitados pueden llevar plantas desde la granja, la casa y el invernadero. Desde otros mapas, la elección se cancela al salir y la planta se queda donde estaba.
+- No mueve plantas muertas, silvestres, cultivos gigantes, árboles ni arbustos, ni la propia maceta.
 
 ## Configuración
 
