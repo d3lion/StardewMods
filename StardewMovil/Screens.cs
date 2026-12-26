@@ -36,7 +36,7 @@ public abstract class Screen
     public virtual void Backspace() { }
 }
 
-public enum RowKind { Header, Text, Item, Button, Card }
+public enum RowKind { Header, Text, Item, Button, Card, Picture }
 
 public sealed class Row
 {
@@ -51,6 +51,8 @@ public sealed class Row
     public bool Dot { get; init; }
     public Action<SpriteBatch, Rectangle>? Icon { get; init; }
     public Action? OnClick { get; init; }
+    /// <summary>Alto del dibujo en las filas <see cref="RowKind.Picture"/>, que usan <see cref="Icon"/> a todo lo ancho.</summary>
+    public int PictureHeight { get; init; }
     public Rectangle Bounds { get; internal set; }
 
     public int Height => this.Kind switch
@@ -58,6 +60,7 @@ public sealed class Row
         RowKind.Header => 44,
         RowKind.Text => Game1.smallFont.LineSpacing,
         RowKind.Button => 64,
+        RowKind.Picture => this.PictureHeight + 10,
         RowKind.Card => Math.Max(CardIcon + 30, 56 + this.Lines.Count * Game1.smallFont.LineSpacing),
         _ => 80,
     };
@@ -211,6 +214,13 @@ public sealed class RowsScreen : Screen
                 button.Height -= 4;
                 Art.Rounded(b, button, face, 2);
                 Art.Centered(b, row.Text, font, button, Color.White);
+                return;
+
+            case RowKind.Picture:
+                r.Height -= 6;
+                Art.Card(b, r, Theme.Card);
+                r.Inflate(-4, 0);
+                row.Icon?.Invoke(b, r);
                 return;
 
             case RowKind.Card:

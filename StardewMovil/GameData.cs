@@ -13,7 +13,8 @@ namespace StardewMovil;
 
 public sealed record DayEvent(string Text, bool Festival, Action<SpriteBatch, Rectangle>? Icon);
 public sealed record FishPlace(string Name, HashSet<Season>? Seasons, List<string> Maps, string? Note = null, string? Gate = null);
-public sealed record Mineral(string Id, string Name, int Price, bool Gem, List<string> Geodes, string? MineNote);
+public enum MineralKind { Ore, Bar, Gem, Geode, Material, Mineral }
+public sealed record Mineral(string Id, string Name, int Price, MineralKind Kind, List<string> Geodes, string? MineNote);
 
 public sealed class Fish
 {
@@ -86,6 +87,41 @@ public static class GameData
         ["(O)74"] = "Muy rara. Más probable en la Caverna Calavera y en geodas omni.",
     };
 
+    /// <summary>Menas, lingotes, geodas y otros materiales, en el orden en que se consiguen.</summary>
+    private static readonly (string Id, MineralKind Kind, string Note)[] Materials =
+    {
+        ("(O)382", MineralKind.Ore, "Sale al romper rocas y en vetas de carbón. Los duendes del polvo, en los pisos 40 a 79 de las minas, sueltan mucho."),
+        ("(O)378", MineralKind.Ore, "Vetas de las minas, pisos 2 a 39. También en la cantera."),
+        ("(O)380", MineralKind.Ore, "Vetas de las minas, pisos 40 a 79. También en la cantera."),
+        ("(O)384", MineralKind.Ore, "Vetas de las minas, pisos 80 a 119, y Caverna Calavera."),
+        ("(O)386", MineralKind.Ore, "Vetas de la Caverna Calavera: cuanto más bajes, más hay. También en el volcán de la isla."),
+        ("(O)909", MineralKind.Ore, "Vetas de las minas y la Caverna Calavera, solo en modo peligroso."),
+        ("(O)334", MineralKind.Bar, "Funde mena de cobre en un horno."),
+        ("(O)335", MineralKind.Bar, "Funde mena de hierro en un horno."),
+        ("(O)336", MineralKind.Bar, "Funde mena de oro en un horno."),
+        ("(O)337", MineralKind.Bar, "Funde mena de iridio en un horno."),
+        ("(O)910", MineralKind.Bar, "Funde mineral radiactivo en un horno."),
+        ("(O)535", MineralKind.Geode, "Al romper rocas de las minas, pisos 1 a 39."),
+        ("(O)536", MineralKind.Geode, "Al romper rocas de las minas, pisos 40 a 79."),
+        ("(O)537", MineralKind.Geode, "Al romper rocas de las minas, pisos 80 a 119."),
+        ("(O)749", MineralKind.Geode, "Al romper rocas de las minas a partir del piso 20 y, sobre todo, en la Caverna Calavera."),
+        ("(O)390", MineralKind.Material, "Pica cualquier roca de la granja, las minas o la cantera."),
+        ("(O)330", MineralKind.Material, "Cava la tierra con la azada."),
+        ("(O)338", MineralKind.Material, "Funde cuarzo en un horno, o recicla cristal y CD rotos."),
+        ("(O)848", MineralKind.Material, "Rocas y monstruos del volcán de la Isla Jengibre."),
+        ("(O)881", MineralKind.Material, "Lo sueltan los esqueletos. También sale en los yacimientos de huesos de la isla."),
+    };
+
+    /// <summary>Lo que se funde: qué sale, cuántos hacen falta y cuánto tarda.</summary>
+    public static readonly Dictionary<string, (string Bar, int Count, string Time)> Smelting = new()
+    {
+        ["(O)378"] = ("(O)334", 5, "30 min"), ["(O)380"] = ("(O)335", 5, "2 h"), ["(O)384"] = ("(O)336", 5, "5 h"),
+        ["(O)386"] = ("(O)337", 5, "8 h"), ["(O)909"] = ("(O)910", 5, "10 h"), ["(O)80"] = ("(O)338", 1, "1 h 30 min"),
+    };
+
+    /// <summary>Mejora de herramientas que pide cada lingote.</summary>
+    public static readonly Dictionary<string, int> ToolUpgrades = new() { ["(O)334"] = 2000, ["(O)335"] = 5000, ["(O)336"] = 10000, ["(O)337"] = 25000 };
+
     private static readonly HashSet<string> OpenMaps = new() { "Town", "Beach", "Mountain", "Forest", "Backwoods" };
 
     /// <summary>Las zonas que se desbloquean cuentan solo si el jugador ya ha estado en ellas.</summary>
@@ -117,6 +153,8 @@ public static class GameData
         FishCache = null;
         MineralCache = null;
         DoorCache.Clear();
+        Apps.PlantData.Clear();
+        Apps.MonsterData.Clear();
     }
 
     public static string PlaceName(string map)
@@ -152,7 +190,7 @@ public static class GameData
                         continue;
                     if (entry.IsBossFish)
                         legendary.Add(id);
-                    HashSet<Season>? seasons = SeasonsOf(entry);
+                    HashSet<Season>? seasons = SeasonsOf(entry.Season, entry.Condition);
                     if (!places.TryGetValue(id, out var byName))
                         places[id] = byName = new();
                     (string? note, string? gate) = SpecialCase(map, entry);
@@ -208,16 +246,18 @@ public static class GameData
         return Enumerable.Range(0, n.Length / 2).Select(i => (n[i * 2], n[i * 2 + 1])).ToList();
     }
 
-    /// <summary>Estaciones de una aparición; null si sale todo el año.</summary>
-    private static HashSet<Season>? SeasonsOf(SpawnFishData entry)
+    /// <summary>Estaciones de una aparición o de una venta; null si es todo el año.</summary>
+    public static HashSet<Season>? SeasonsOf(Season? season, string? condition)
     {
-        if (entry.Season is { } single)
+        if (season is { } single)
             return new() { single };
-        foreach (string part in (entry.Condition ?? "").Split(','))
+        foreach (string part in (condition ?? "").Split(','))
         {
             string[] words = part.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length > 2 && words[0].Equals("LOCATION_SEASON", StringComparison.OrdinalIgnoreCase))
-                return words.Skip(2).Where(w => Enum.TryParse(w, true, out Season _)).Select(w => Enum.Parse<Season>(w, true)).ToHashSet();
+            // "LOCATION_SEASON <lugar> <estaciones>" o "SEASON <estaciones>".
+            int skip = words.Length == 0 ? 0 : words[0].ToUpperInvariant() switch { "LOCATION_SEASON" => 2, "SEASON" => 1, _ => 0 };
+            if (skip > 0 && words.Length > skip)
+                return words.Skip(skip).Where(w => Enum.TryParse(w, true, out Season _)).Select(w => Enum.Parse<Season>(w, true)).ToHashSet();
         }
         return null;
     }
@@ -243,11 +283,18 @@ public static class GameData
                             list.Add("(O)" + key);
                     }
         }
+        List<string> order = Materials.Select(m => m.Id).ToList();
+        var materials = Materials.Where(m => ItemRegistry.Exists(m.Id)).Select(m =>
+        {
+            var data = ItemRegistry.GetDataOrErrorItem(m.Id);
+            return new Mineral(m.Id, data.DisplayName, Game1.objectData[data.ItemId].Price, m.Kind, geodes.GetValueOrDefault(m.Id) ?? new(), m.Note);
+        });
         return Game1.objectData
             .Where(p => p.Value.Category is StardewValley.Object.GemCategory or StardewValley.Object.mineralsCategory)
             .Select(p => new Mineral("(O)" + p.Key, ItemRegistry.GetDataOrErrorItem("(O)" + p.Key).DisplayName, p.Value.Price,
-                p.Value.Category == StardewValley.Object.GemCategory, geodes.GetValueOrDefault("(O)" + p.Key) ?? new(), MineNotes.GetValueOrDefault("(O)" + p.Key)))
-            .OrderBy(m => m.Name, StringComparer.CurrentCulture).ToList();
+                p.Value.Category == StardewValley.Object.GemCategory ? MineralKind.Gem : MineralKind.Mineral, geodes.GetValueOrDefault("(O)" + p.Key) ?? new(), MineNotes.GetValueOrDefault("(O)" + p.Key)))
+            .OrderBy(m => m.Name, StringComparer.CurrentCulture)
+            .Where(m => !order.Contains(m.Id)).Concat(materials).ToList();
     }
 
     /*** Vecinos ***/
