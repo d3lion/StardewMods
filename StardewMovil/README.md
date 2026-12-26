@@ -12,6 +12,8 @@ El móvil aparece arriba a la izquierda. Ábrelo con `P` o con el ratón. En coo
 
 ## Apps
 
+La tienda explica para qué sirve cada una; toca una app para ver todo lo que hace antes de comprarla.
+
 | App | Precio | Qué muestra |
 |---|---|---|
 | Notas | Gratis | Tu [Bloc de Notas](../StardewBlocNotas/), si lo tienes instalado |
@@ -25,4 +27,4 @@ El móvil aparece arriba a la izquierda. Ábrelo con `P` o con el ratón. En coo
 
 - `config.json`: tecla (`AbrirMovil`) y posición del icono (`IconoX`, `IconoY`).
 - `assets/elio.json`: diálogos, rutina y textos de Elio.
-- `arte/`: scripts de Python, sin nada más que instalar, que dibujan los gráficos y el mapa. Si cambias `taller.py`, ejecuta después `mapa.py`. También puedes editar los PNG de `assets/` directamente.
+- `arte/`: scripts de Python, sin nada más que instalar, que dibujan los gráficos y el mapa. `movil.py` dibuja el móvil, sus iconos y los fondos de cada estación. Si cambias `taller.py`, ejecuta después `mapa.py`. También puedes editar los PNG de `assets/` directamente.

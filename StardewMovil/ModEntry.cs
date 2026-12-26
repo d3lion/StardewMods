@@ -27,6 +27,7 @@ public sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         this.Config = helper.ReadConfig<ModConfig>();
+        Art.Load(helper);
         _ = new Taller(helper);
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         helper.Events.GameLoop.GameLaunched += (_, _) => Notes = helper.ModRegistry.GetApi<IBlocNotasApi>("BlocNotas.StardewBlocNotas");
@@ -42,7 +43,7 @@ public sealed class ModEntry : Mod
     {
         if (e.NameWithoutLocale.IsEquivalentTo(TextureName))
         {
-            e.LoadFrom(() => Art.Phone, AssetLoadPriority.Low);
+            e.LoadFromModFile<Texture2D>("assets/movil_objeto.png", AssetLoadPriority.Low);
         }
         else if (e.NameWithoutLocale.IsEquivalentTo("Data/Objects"))
         {
