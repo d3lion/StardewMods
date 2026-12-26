@@ -18,6 +18,15 @@
                                                                   "Version":  "0.2.0"
                                                               }
                                                           ]
-                                         }
+                                         },
+                 "d3lion.StardewTrasplante":  {
+                                                  "Name":  "Trasplantador",
+                                                  "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                                  "Versions":  [
+                                                                   {
+                                                                       "Version":  "1.0.0"
+                                                                   }
+                                                               ]
+                                              }
              }
 }

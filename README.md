@@ -6,8 +6,9 @@ Mis mods para Stardew Valley 1.6, en español.
 |---|---|
 | [Bloc de Notas](StardewBlocNotas/) | Un bloc dentro del juego, con varias páginas. En cooperativo podéis leer el bloc de los demás. |
 | [Móvil del Valle](StardewMovil/) | Una tienda de electrónica en la montaña, un vecino nuevo y un móvil con apps: calendario, horarios, IPTV, carpintería y enciclopedias. |
+| [Trasplantador](StardewTrasplante/) | Una herramienta para mover tus cultivos de sitio sin perder su crecimiento. |
 
-Son independientes: puedes instalar uno solo. Si tienes los dos, el bloc aparece también como app del móvil.
+Son independientes: puedes instalar uno solo. Si tienes el bloc y el móvil, el bloc aparece también como app del móvil.
 
 ## Instalar en Windows
 
