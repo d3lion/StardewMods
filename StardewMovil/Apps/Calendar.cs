@@ -52,7 +52,7 @@ public sealed class CalendarScreen : Screen
         Art.Centered(b, Text.SeasonName(this.Season), font, new Rectangle(this.Area.X, this.Area.Y + 8, this.Area.Width, 44), Theme.Ink);
         foreach ((Rectangle button, bool left) in new[] { (this.Prev, true), (this.Next, false) })
         {
-            Art.Rounded(b, button, button.Contains(mouse) ? Theme.AccentLight : Theme.Accent, 2);
+            Art.Rounded(b, button, button.Contains(mouse) ? this.AccentLight : this.Accent, 2);
             Art.Arrow(b, left, button);
         }
         for (int day = 1; day <= 7; day++)
@@ -68,18 +68,18 @@ public sealed class CalendarScreen : Screen
             bool today = this.Season == Game1.season && day == Game1.dayOfMonth;
             List<DayEvent> events = this.Events.GetValueOrDefault(day) ?? new();
             Color color = events.Any(e => e.Festival) ? new Color(250, 208, 120) : Color.White;
-            Art.Fill(b, cell, day == this.Day ? Theme.AccentLight : today ? Theme.Good : Theme.Ink * 0.2f);
+            Art.Fill(b, cell, day == this.Day ? this.AccentLight : today ? Theme.Good : Theme.Ink * 0.2f);
             cell.Inflate(-2, -2);
             Art.Fill(b, cell, color);
             if (day == this.Day || cell.Contains(mouse))
-                Art.Fill(b, cell, Theme.Accent * 0.2f);
+                Art.Fill(b, cell, this.Accent * 0.2f);
             b.DrawString(font, day.ToString(), new Vector2(cell.X + 4, cell.Y), today ? Theme.Good : Theme.Ink);
             DayEvent? withIcon = events.FirstOrDefault(e => e.Icon != null);
             withIcon?.Icon!(b, new Rectangle(cell.Right - 38, cell.Bottom - 38, 36, 36));
         }
 
         int y = this.Cell(28).Bottom + 10;
-        b.DrawString(font, $"{Game1.shortDayDisplayNameFromDayOfSeason(this.Day)} {this.Day}", new Vector2(this.Area.X + 14, y), Theme.Accent);
+        b.DrawString(font, $"{Game1.shortDayDisplayNameFromDayOfSeason(this.Day)} {this.Day}", new Vector2(this.Area.X + 14, y), this.Accent);
         y += font.LineSpacing + 2;
         List<DayEvent> selected = this.Events.GetValueOrDefault(this.Day) ?? new();
         if (selected.Count == 0)

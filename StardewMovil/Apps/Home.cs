@@ -7,10 +7,14 @@ using StardewValley;
 
 namespace StardewMovil.Apps;
 
-public sealed record App(string Id, string Name, string Description, int Price, Color Color, Action<SpriteBatch, Rectangle> Icon, Action<PhoneMenu> Launch)
+/// <param name="Description">Para qué sirve, en una frase: se ve en la lista de la tienda.</param>
+/// <param name="Features">Lo que se puede hacer con ella: se ve en su ficha.</param>
+/// <param name="Color">Color de sus pantallas; oscuro, porque lleva texto blanco encima.</param>
+public sealed record App(string Id, string Name, string Description, string[] Features, int Price, Color Color, Action<PhoneMenu> Launch)
 {
     private string Flag => $"{ModEntry.Id}_App_{this.Id}";
     public bool Owned => this.Price == 0 || Game1.player.mailReceived.Contains(this.Flag);
+    public Action<SpriteBatch, Rectangle> Icon => Art.App(Array.IndexOf(AppList.All, this));
 
     public bool Buy()
     {
@@ -20,21 +24,71 @@ public sealed record App(string Id, string Name, string Description, int Price, 
         Game1.player.mailReceived.Add(this.Flag);
         return true;
     }
+
+    public void Open(PhoneMenu phone)
+    {
+        Screen before = phone.Current;
+        this.Launch(phone);
+        if (phone.Current != before)
+            phone.Current.Accent = this.Color;
+    }
 }
 
 public static class AppList
 {
+    /// <summary>En el mismo orden que los iconos de arte/movil.py.</summary>
     public static readonly App[] All =
     {
-        new("Tienda", "Tienda", "Compra apps nuevas.", 0, new Color(60, 120, 200), Art.Item("(O)434"), p => p.Open(StoreApp.Create())),
-        new("Notas", "Notas", "Tu bloc de notas.", 0, new Color(200, 70, 50), Art.Item("(O)79"), OpenNotes),
-        new("Calendario", "Calendario", "Cumpleaños, festivales y mercados de cada estación.", 500, new Color(214, 120, 40), Art.Calendar, p => p.Open(new CalendarScreen())),
-        new("Horarios", "Horarios", "Qué tiendas abren hoy y quién atiende ahora.", 750, new Color(120, 90, 180), Art.Clock, p => p.Open(ShopHoursApp.Create())),
-        new("Carpinteria", "Carpintería", "Precios y materiales de las obras de Robin.", 1000, new Color(150, 96, 52), Art.Item("(O)388"), p => p.Open(CarpenterApp.Create())),
-        new("Iptv", "IPTV", "La tele de hoy en cualquier lugar: el tiempo, la pitonisa y más canales. Totalmente legal, según quien la vende.", 1250, new Color(52, 52, 60), Art.Item("(F)1466"), p => p.Open(IptvApp.Create())),
-        new("Peces", "Peces", "Dónde, cuándo y con qué clima sale cada pez.", 1500, new Color(40, 130, 180), Art.Item("(O)145"), p => p.Open(FishApp.Create())),
-        new("Minerales", "Minerales", "Origen, precio y donaciones al museo.", 1500, new Color(110, 80, 160), Art.Item("(O)66"), p => p.Open(MineralApp.Create())),
-        new("Vecinos", "Vecinos", "Cumpleaños, amistad y regalos favoritos.", 1500, new Color(196, 72, 110), Art.Item("(O)458"), p => p.Open(VillagerApp.Create())),
+        new("Tienda", "Tienda", "Compra apps nuevas para el móvil.", Array.Empty<string>(), 0, new Color(38, 92, 170), p => p.Open(StoreApp.Create())),
+        new("Notas", "Notas", "Apunta lo que no quieras olvidar.", new[]
+        {
+            "Escribe listas, planes y recordatorios en varias páginas.",
+            "Necesita el mod Bloc de Notas.",
+        }, 0, new Color(172, 54, 46), OpenNotes),
+        new("Calendario", "Calendario", "Cumpleaños, festivales y mercados, día a día.", new[]
+        {
+            "Consulta las cuatro estaciones, no solo la actual.",
+            "Toca un día para ver qué se celebra.",
+            "Prepara con tiempo el regalo de cada vecino.",
+        }, 500, new Color(166, 88, 18), p => p.Open(new CalendarScreen())),
+        new("Horarios", "Horarios", "Qué tiendas están abiertas ahora y a qué hora cierran.", new[]
+        {
+            "Mira quién atiende hoy y en qué turno, antes de darte el paseo.",
+            "Descubre qué días suele cerrar cada tienda.",
+            "Entérate de si hoy viene el carro ambulante.",
+        }, 750, new Color(98, 70, 166), p => p.Open(ShopHoursApp.Create())),
+        new("Carpinteria", "Carpintería", "Cuánto cuesta cada obra de Robin y qué te falta.", new[]
+        {
+            "Consulta el dinero, los materiales y los días de cada edificio.",
+            "Compara con lo que llevas encima y lo que guardas en cofres.",
+            "Apunta la lista de materiales en el Bloc de Notas.",
+            "Es solo de consulta: las obras se encargan a Robin en persona.",
+        }, 1000, new Color(62, 110, 48), p => p.Open(CarpenterApp.Create())),
+        new("Iptv", "IPTV", "Los programas de la tele, estés donde estés.", new[]
+        {
+            "Mira el tiempo de mañana y tu suerte de hoy.",
+            "Lunes y jueves, los consejos de Vivir de la tierra.",
+            "Aprende las recetas de La Reina de la Salsa, como en la tele de casa.",
+            "Totalmente legal, según quien la vende.",
+        }, 1250, new Color(62, 68, 100), p => p.Open(IptvApp.Create())),
+        new("Peces", "Peces", "Dónde, a qué hora y con qué clima sale cada pez.", new[]
+        {
+            "Los que puedes pescar hoy salen los primeros.",
+            "Mira su dificultad, su precio y si ya lo has pescado.",
+            "Busca cualquier pez por su nombre.",
+        }, 1500, new Color(18, 110, 136), p => p.Open(FishApp.Create())),
+        new("Minerales", "Minerales", "De dónde sale cada mineral y cuánto vale.", new[]
+        {
+            "Descubre en qué geodas o zonas de la mina aparece.",
+            "Mira cuáles te faltan por donar al museo.",
+            "Busca cualquier mineral por su nombre.",
+        }, 1500, new Color(78, 62, 134), p => p.Open(MineralApp.Create())),
+        new("Vecinos", "Vecinos", "Qué regalar a cada vecino y cuándo es su cumpleaños.", new[]
+        {
+            "Consulta qué le encanta, qué le gusta y qué odia.",
+            "Mira vuestra amistad y los regalos de esta semana.",
+            "Descubre dónde vive cada uno.",
+        }, 1500, new Color(178, 56, 96), p => p.Open(VillagerApp.Create())),
     };
 
     private static void OpenNotes(PhoneMenu phone)
@@ -51,20 +105,26 @@ public static class AppList
 public sealed class HomeScreen : Screen
 {
     private const int Columns = 3;
-    private readonly List<(App App, Rectangle Bounds)> Tiles = new();
+    private const int ClockHeight = 124;
+    private static readonly string[] Days = { "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado" };
 
-    public HomeScreen() => this.Title = "Móvil del Valle";
+    private readonly List<(App App, Rectangle Bounds)> Tiles = new();
+    public bool ShowClock { get; private set; }
+
+    public override bool FullScreen => true;
 
     public override void Refresh()
     {
         this.Tiles.Clear();
+        List<App> apps = AppList.All.Where(a => a.Owned).ToList();
         int cell = this.Area.Width / Columns;
-        int index = 0;
-        foreach (App app in AppList.All.Where(a => a.Owned))
-        {
-            this.Tiles.Add((app, new Rectangle(this.Area.X + index % Columns * cell, this.Area.Y + 16 + index / Columns * 148, cell, 140)));
-            index++;
-        }
+        int rows = (AppList.All.Length + Columns - 1) / Columns;
+        // En ventanas bajas el reloj deja su sitio a las apps.
+        this.ShowClock = this.Area.Height - ClockHeight >= rows * 148;
+        int top = this.Area.Y + (this.ShowClock ? ClockHeight : 8);
+        int height = Math.Min(156, (this.Area.Bottom - top) / rows);
+        for (int i = 0; i < apps.Count; i++)
+            this.Tiles.Add((apps[i], new Rectangle(this.Area.X + i % Columns * cell, top + i / Columns * height, cell, height)));
     }
 
     public override void Click(int x, int y)
@@ -73,54 +133,71 @@ public sealed class HomeScreen : Screen
         if (app == null)
             return;
         Game1.playSound("smallSelect");
-        app.Launch(this.Phone);
+        app.Open(this.Phone);
     }
 
     public override void Draw(SpriteBatch b, Point mouse)
     {
+        if (this.ShowClock)
+        {
+            Art.Label(b, Text.Clock(Game1.timeOfDay), Game1.dialogueFont, new Rectangle(this.Area.X, this.Area.Y + 16, this.Area.Width, 48));
+            Art.Label(b, $"{Days[Game1.dayOfMonth % 7]}, {Game1.dayOfMonth} de {Text.SeasonName(Game1.season).ToLower()}", Game1.smallFont, new Rectangle(this.Area.X, this.Area.Y + 70, this.Area.Width, 34));
+        }
         foreach ((App app, Rectangle bounds) in this.Tiles)
         {
-            var icon = new Rectangle(bounds.Center.X - 44, bounds.Y + 6, 88, 88);
-            if (bounds.Contains(mouse))
-                icon.Inflate(4, 4);
-            Art.Rounded(b, icon, app.Color);
-            icon.Inflate(-12, -12);
+            int size = bounds.Height >= 144 ? 96 : 72;
+            var icon = new Rectangle(bounds.Center.X - size / 2, bounds.Y + (bounds.Contains(mouse) ? 0 : 4), size, size);
+            Art.Fill(b, new Rectangle(icon.X + 8, bounds.Y + size + 4, size - 16, 4), Color.Black * 0.3f);
             app.Icon(b, icon);
-            Art.Centered(b, app.Name, Game1.smallFont, new Rectangle(bounds.X, bounds.Y + 100, bounds.Width, 32), Theme.Ink);
+            Art.Label(b, app.Name, Game1.smallFont, new Rectangle(bounds.X, bounds.Y + size + 12, bounds.Width, 32));
         }
     }
 }
 
 public static class StoreApp
 {
-    public static RowsScreen Create() => new("Tienda de apps", screen => Build(screen));
+    public static RowsScreen Create() => new("Tienda de apps", Build);
 
     private static IEnumerable<Row> Build(RowsScreen screen)
     {
-        foreach (App app in AppList.All.Where(a => a.Price > 0))
-        {
-            yield return new Row
-            {
-                Kind = RowKind.Item,
-                Icon = app.Icon,
-                Text = app.Name,
-                Right = app.Owned ? "Comprada" : Text.Money(app.Price),
-                RightColor = app.Owned ? Theme.Good : Game1.player.Money >= app.Price ? Theme.Ink : Theme.Bad,
-                OnClick = () => screen.Phone.Open(Detail(app)),
-            };
-        }
+        App[] apps = AppList.All.Where(a => a.Id != "Tienda").ToArray();
+        foreach (App app in apps.Where(a => !a.Owned))
+            yield return ToRow(screen, app);
+        yield return Row.Header("En tu móvil");
+        foreach (App app in apps.Where(a => a.Owned))
+            yield return ToRow(screen, app);
     }
 
-    private static RowsScreen Detail(App app) => new(app.Name, screen =>
+    private static Row ToRow(RowsScreen screen, App app) => new()
     {
-        var rows = new List<Row> { new() { Kind = RowKind.Item, Icon = app.Icon, Text = app.Name, Sub = Text.Money(app.Price) } };
-        rows.AddRange(Row.Paragraph(app.Description, screen.TextWidth));
+        Kind = RowKind.Card,
+        Icon = app.Icon,
+        Text = app.Name,
+        Color = app.Color,
+        Right = PriceOf(app),
+        RightColor = PriceColor(app),
+        Lines = Row.CardLines(app.Description, screen.TextWidth),
+        OnClick = () => screen.Phone.Open(new RowsScreen(app.Name, s => Detail(s, app)) { Accent = app.Color }),
+    };
+
+    private static string PriceOf(App app) => app.Price == 0 ? "Gratis" : app.Owned ? "Comprada" : Text.Money(app.Price);
+
+    private static Color PriceColor(App app) => app.Owned ? Theme.Good : Game1.player.Money >= app.Price ? Theme.Ink : Theme.Bad;
+
+    private static IEnumerable<Row> Detail(RowsScreen screen, App app)
+    {
+        yield return new Row
+        {
+            Kind = RowKind.Card, Icon = app.Icon, Text = app.Name,
+            Right = PriceOf(app), RightColor = PriceColor(app),
+            Lines = Row.CardLines(app.Description, screen.TextWidth),
+        };
         if (app.Owned)
-            rows.Add(new Row { Kind = RowKind.Button, Text = "Abrir", OnClick = () => app.Launch(screen.Phone) });
+            yield return new Row { Kind = RowKind.Button, Text = "Abrir", OnClick = () => app.Open(screen.Phone) };
         else if (Game1.player.Money < app.Price)
-            rows.Add(new Row { Kind = RowKind.Button, Text = "Te falta dinero" });
+            yield return new Row { Kind = RowKind.Button, Text = $"Te faltan {Text.Money(app.Price - Game1.player.Money)}" };
         else
-            rows.Add(new Row
+            yield return new Row
             {
                 Kind = RowKind.Button,
                 Text = $"Comprar por {Text.Money(app.Price)}",
@@ -130,7 +207,9 @@ public static class StoreApp
                         Game1.playSound("purchase");
                     screen.Refresh();
                 },
-            });
-        return rows;
-    });
+            };
+        yield return Row.Header("Para qué sirve");
+        foreach (Row row in app.Features.SelectMany(f => Row.Bullet(f, screen.TextWidth)))
+            yield return row;
+    }
 }
