@@ -51,17 +51,22 @@ public static class Transplant
         return null;
     }
 
-    /// <summary>Mueve la misma planta, con sus días de crecimiento. El fertilizante y el riego son de la tierra y no se mueven.</summary>
-    public static void Move(GameLocation fromLocation, Vector2 from, GameLocation toLocation, Vector2 to)
+    /// <summary>Saca la planta de la tierra. El fertilizante y el riego son de la tierra y se quedan.</summary>
+    public static void Remove(GameLocation location, Vector2 tile)
     {
-        HoeDirt source = DirtAt(fromLocation, from)!;
-        HoeDirt target = DirtAt(toLocation, to)!;
-        Crop crop = source.crop;
-        source.crop = null;
-        target.crop = crop;
-        source.nearWaterForPaddy.Value = -1;
-        target.nearWaterForPaddy.Value = -1;
-        crop.currentLocation = toLocation;
-        crop.updateDrawMath(to);
+        HoeDirt dirt = DirtAt(location, tile)!;
+        dirt.crop = null;
+        dirt.nearWaterForPaddy.Value = -1;
+    }
+
+    /// <summary>Pone en la tierra un cultivo guardado, con sus días de crecimiento.</summary>
+    public static void Place(GameLocation location, Vector2 tile, Crop crop)
+    {
+        HoeDirt dirt = DirtAt(location, tile)!;
+        crop.flip.Value = Game1.random.NextDouble() < 0.5;
+        crop.currentLocation = location;
+        dirt.crop = crop;
+        dirt.nearWaterForPaddy.Value = -1;
+        crop.updateDrawMath(tile);
     }
 }
