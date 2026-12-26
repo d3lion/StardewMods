@@ -25,4 +25,4 @@ El móvil aparece arriba a la izquierda. Ábrelo con `P` o con el ratón. En coo
 
 - `config.json`: tecla (`AbrirMovil`) y posición del icono (`IconoX`, `IconoY`).
 - `assets/elio.json`: diálogos, rutina y textos de Elio.
-- `arte/`: scripts de Python que dibujan los gráficos y el mapa. También puedes editar los PNG de `assets/` directamente.
+- `arte/`: scripts de Python, sin nada más que instalar, que dibujan los gráficos y el mapa. Si cambias `taller.py`, ejecuta después `mapa.py`. También puedes editar los PNG de `assets/` directamente.

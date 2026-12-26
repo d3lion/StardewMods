@@ -190,11 +190,8 @@ public sealed class Taller
             {
                 int tileX = Origin.X + x, tileY = Origin.Y + y, index = y * 12 + x;
                 layer.Tiles[tileX, tileY] = new StaticTile(layer, sheet, BlendMode.Alpha, index);
-                if (y >= 3)
-                {
-                    day.Add($"{layer.Id} {tileX} {tileY} {index}");
-                    night.Add($"{layer.Id} {tileX} {tileY} {index + 6}");
-                }
+                day.Add($"{layer.Id} {tileX} {tileY} {index}");
+                night.Add($"{layer.Id} {tileX} {tileY} {index + 6}");
             }
         }
         buildings.Tiles[Door.X, Door.Y].Properties["Action"] = $"LockedDoorWarp 4 12 {Location} 900 1900";
