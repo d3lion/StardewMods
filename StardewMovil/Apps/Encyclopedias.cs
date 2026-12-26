@@ -66,49 +66,101 @@ public static class FishApp
 
 public static class MineralApp
 {
+    private static readonly (MineralKind Kind, string Title)[] Sections =
+    {
+        (MineralKind.Ore, "Menas y carbón"), (MineralKind.Bar, "Lingotes"), (MineralKind.Gem, "Gemas"),
+        (MineralKind.Geode, "Geodas"), (MineralKind.Material, "Otros materiales"), (MineralKind.Mineral, "Minerales"),
+    };
+
     public static RowsScreen Create() => new("Minerales", Build, searchable: true);
 
     private static IEnumerable<Row> Build(RowsScreen screen)
     {
-        foreach (var group in GameData.AllMinerals.Where(m => screen.Matches(m.Name)).GroupBy(m => m.Gem).OrderByDescending(g => g.Key))
+        List<Mineral> found = GameData.AllMinerals.Where(m => screen.Matches(m.Name)).ToList();
+        if (found.Count == 0)
+            yield return Row.Header("Sin resultados");
+        foreach ((MineralKind kind, string title) in Sections)
         {
-            yield return Row.Header(group.Key ? "Gemas" : "Minerales");
-            foreach (Mineral mineral in group)
-            {
-                bool donated = LibraryMuseum.HasDonatedArtifact(mineral.Id);
-                yield return new Row
-                {
-                    Kind = RowKind.Item,
-                    Icon = Art.Item(mineral.Id),
-                    Text = mineral.Name,
-                    Sub = Text.Money(mineral.Price),
-                    Right = donated ? "Donado" : null,
-                    RightColor = Theme.Good,
-                    OnClick = () => screen.Phone.Open(new RowsScreen(mineral.Name, s => Details(s, mineral))),
-                };
-            }
+            List<Mineral> here = found.Where(m => m.Kind == kind).ToList();
+            if (here.Count == 0)
+                continue;
+            yield return Row.Header(title);
+            foreach (Mineral mineral in here)
+                yield return ToRow(screen, mineral);
         }
     }
 
+    /// <summary>Los materiales no se donan: solo gemas y minerales.</summary>
+    private static bool ForMuseum(Mineral mineral) => mineral.Kind is MineralKind.Gem or MineralKind.Mineral;
+
+    private static Row ToRow(RowsScreen screen, Mineral mineral) => new()
+    {
+        Kind = RowKind.Item,
+        Icon = Art.Item(mineral.Id),
+        Text = mineral.Name,
+        Sub = mineral.Price > 0 ? Text.Money(mineral.Price) : null,
+        Right = ForMuseum(mineral) && LibraryMuseum.HasDonatedArtifact(mineral.Id) ? "Donado" : null,
+        RightColor = Theme.Good,
+        OnClick = () => screen.Phone.Open(new RowsScreen(mineral.Name, s => Details(s, mineral))),
+    };
+
     private static IEnumerable<Row> Details(RowsScreen screen, Mineral mineral)
     {
-        bool donated = LibraryMuseum.HasDonatedArtifact(mineral.Id);
+        bool museum = ForMuseum(mineral), donated = museum && LibraryMuseum.HasDonatedArtifact(mineral.Id);
         yield return new Row
         {
             Kind = RowKind.Item, Icon = Art.Item(mineral.Id), Text = mineral.Name,
-            Right = donated ? "Donado" : "Falta en el museo", RightColor = donated ? Theme.Good : Theme.Warn,
+            Right = !museum ? null : donated ? "Donado" : "Sin donar", RightColor = donated ? Theme.Good : Theme.Warn,
         };
         foreach (Row row in Row.Paragraph(ItemRegistry.GetDataOrErrorItem(mineral.Id).Description, screen.TextWidth))
             yield return row;
-        yield return new Row { Kind = RowKind.Item, Text = "Precio base", Right = Text.Money(mineral.Price) };
+        if (mineral.Price > 0)
+            yield return new Row { Kind = RowKind.Item, Text = "Precio base", Right = Text.Money(mineral.Price) };
+        if (!museum)
+            yield return new Row { Kind = RowKind.Item, Text = "Llevas encima", Right = $"{Game1.player.Items.CountId(mineral.Id)}" };
+
         yield return Row.Header("Cómo se consigue");
         if (mineral.MineNote != null)
             foreach (Row row in Row.Paragraph(mineral.MineNote, screen.TextWidth))
                 yield return row;
         foreach (string geode in mineral.Geodes)
-            yield return new Row { Kind = RowKind.Item, Icon = Art.Item(geode), Text = ItemRegistry.GetDataOrErrorItem(geode).DisplayName, Sub = "Ábrela en la herrería" };
+            yield return new Row { Kind = RowKind.Item, Icon = Art.Item(geode), Text = ItemRegistry.GetDataOrErrorItem(geode).DisplayName, Sub = "Se abre en la herrería" };
         if (mineral.MineNote == null && mineral.Geodes.Count == 0)
             yield return new Row { Kind = RowKind.Text, Text = "El juego no indica un origen fijo." };
+
+        foreach ((string ore, var smelt) in GameData.Smelting)
+        {
+            if (mineral.Id != ore && mineral.Id != smelt.Bar)
+                continue;
+            yield return Row.Header("En el horno");
+            yield return new Row { Kind = RowKind.Item, Icon = Art.Item(ore), Text = ItemRegistry.GetDataOrErrorItem(ore).DisplayName, Right = $"x{smelt.Count}" };
+            yield return new Row { Kind = RowKind.Item, Icon = Art.Item("(O)382"), Text = ItemRegistry.GetDataOrErrorItem("(O)382").DisplayName, Right = "x1" };
+            yield return new Row { Kind = RowKind.Item, Icon = Art.Item(smelt.Bar), Text = ItemRegistry.GetDataOrErrorItem(smelt.Bar).DisplayName, Sub = "Lo que obtienes", Right = smelt.Time };
+        }
+        if (GameData.ToolUpgrades.TryGetValue(mineral.Id, out int cost))
+        {
+            yield return Row.Header("Para qué sirve");
+            foreach (Row row in Row.Paragraph($"Con 5 y {Text.Money(cost)}, Clint te mejora una herramienta.", screen.TextWidth))
+                yield return row;
+        }
+
+        List<PlantData.Offer> offers = museum ? new() : PlantData.OffersOf(mineral.Id);
+        if (offers.Count > 0)
+            yield return Row.Header("Dónde se compra");
+        foreach (PlantData.Offer offer in offers)
+            yield return new Row { Kind = RowKind.Item, Text = offer.Shop, Sub = offer.Price.Contains(" x ") ? $"Por {offer.Price}" : offer.When, Right = offer.Price.Contains(" x ") ? null : offer.Price };
+
+        var monsters = MonsterData.All.SelectMany(m => m.Drops.Where(d => d.Id == mineral.Id && d.Chance >= 0.05).Select(d => (Monster: m, d.Chance))).OrderByDescending(p => p.Chance).ToList();
+        if (monsters.Count > 0)
+            yield return Row.Header("Monstruos que lo sueltan");
+        foreach (var (monster, chance) in monsters)
+            yield return new Row { Kind = RowKind.Item, Icon = MonsterData.Portrait(monster), Text = monster.Name, Right = MonsterData.ChanceText(chance) };
+
+        if (mineral.Kind != MineralKind.Geode)
+            yield break;
+        yield return Row.Header("Puede llevar dentro");
+        foreach (Mineral inside in GameData.AllMinerals.Where(m => m.Geodes.Contains(mineral.Id)))
+            yield return ToRow(screen, inside);
     }
 }
 

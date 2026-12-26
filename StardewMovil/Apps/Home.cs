@@ -71,15 +71,30 @@ public static class AppList
             "Aprende las recetas de La Reina de la Salsa, como en la tele de casa.",
             "Totalmente legal, según quien la vende.",
         }, 1250, new Color(62, 68, 100), p => p.Open(IptvApp.Create())),
+        new("Agricultura", "Agricultura", "Cultivos, flores, árboles y setas: cuándo y cómo crecen.", new[]
+        {
+            "Mira qué puedes plantar hoy y qué día estará listo.",
+            "Descubre dónde se compra cada semilla y cuánto da.",
+            "Aprende dónde crecen las plantas silvestres y las setas.",
+            "Trae una guía de riego, abonos y aspersores.",
+        }, 1500, new Color(122, 76, 40), p => p.Open(FarmingApp.Create())),
+        new("Combate", "Combate", "Monstruos: dónde salen, cómo vencerlos y qué sueltan.", new[]
+        {
+            "Consulta la vida, el daño y la defensa de cada monstruo.",
+            "Descubre qué objetos suelta y con qué probabilidad.",
+            "Sigue los objetivos del Gremio de Aventureros y sus premios.",
+            "Trae una guía de armas y consejos para bajar a las minas.",
+        }, 1500, new Color(128, 40, 48), p => p.Open(CombatApp.Create())),
         new("Peces", "Peces", "Dónde, a qué hora y con qué clima sale cada pez.", new[]
         {
             "Los que puedes pescar hoy salen los primeros.",
             "Mira su dificultad, su precio y si ya lo has pescado.",
             "Busca cualquier pez por su nombre.",
         }, 1500, new Color(18, 110, 136), p => p.Open(FishApp.Create())),
-        new("Minerales", "Minerales", "De dónde sale cada mineral y cuánto vale.", new[]
+        new("Minerales", "Minerales", "Menas, lingotes, gemas y minerales: de dónde salen.", new[]
         {
-            "Descubre en qué geodas o zonas de la mina aparece.",
+            "Encuentra cobre, hierro, oro, iridio y carbón, y cómo fundirlos.",
+            "Descubre en qué geodas o zonas de la mina aparece cada uno.",
             "Mira cuáles te faltan por donar al museo.",
             "Busca cualquier mineral por su nombre.",
         }, 1500, new Color(78, 62, 134), p => p.Open(MineralApp.Create())),
@@ -118,9 +133,10 @@ public sealed class HomeScreen : Screen
         this.Tiles.Clear();
         List<App> apps = AppList.All.Where(a => a.Owned).ToList();
         int cell = this.Area.Width / Columns;
-        int rows = (AppList.All.Length + Columns - 1) / Columns;
+        // Con pocas apps, los iconos se ven más grandes.
+        int rows = System.Math.Max(3, (apps.Count + Columns - 1) / Columns);
         // En ventanas bajas el reloj deja su sitio a las apps.
-        this.ShowClock = this.Area.Height - ClockHeight >= rows * 148;
+        this.ShowClock = this.Area.Height - ClockHeight >= rows * 120;
         int top = this.Area.Y + (this.ShowClock ? ClockHeight : 8);
         int height = Math.Min(156, (this.Area.Bottom - top) / rows);
         for (int i = 0; i < apps.Count; i++)
@@ -145,7 +161,7 @@ public sealed class HomeScreen : Screen
         }
         foreach ((App app, Rectangle bounds) in this.Tiles)
         {
-            int size = bounds.Height >= 144 ? 96 : 72;
+            int size = bounds.Height >= 144 ? 96 : bounds.Height >= 118 ? 72 : 48;
             var icon = new Rectangle(bounds.Center.X - size / 2, bounds.Y + (bounds.Contains(mouse) ? 0 : 4), size, size);
             Art.Fill(b, new Rectangle(icon.X + 8, bounds.Y + size + 4, size - 16, 4), Color.Black * 0.3f);
             app.Icon(b, icon);
