@@ -93,9 +93,19 @@ function Install-Smapi([string]$Game, [string]$Temp) {
 
 function Read-Json([string]$Path) { Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json }
 
-function Get-InstalledVersion([string]$Game, [string]$Id) {
-    $manifest = "$Game\Mods\$Id\manifest.json"
-    if (Test-Path -LiteralPath $manifest) { try { return (Read-Json $manifest).Version } catch { } }
+# Carpetas de Mods donde está un mod, según su identificador: la carpeta puede tener un nombre antiguo.
+function Find-Installed([string]$Game, [string]$UniqueId) {
+    if (-not $UniqueId) { return }
+    foreach ($folder in Get-ChildItem -LiteralPath "$Game\Mods" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '.*' }) {
+        $manifest = Join-Path $folder.FullName 'manifest.json'
+        if (Test-Path -LiteralPath $manifest) { try { if ((Read-Json $manifest).UniqueID -eq $UniqueId) { $folder.FullName } } catch { } }
+    }
+}
+
+function Get-InstalledVersion([string]$Game, $Mod) {
+    foreach ($folder in @("$Game\Mods\$($Mod.id)") + @(Find-Installed $Game $Mod.unico)) {
+        if ($folder -and (Test-Path -LiteralPath "$folder\manifest.json")) { try { return (Read-Json "$folder\manifest.json").Version } catch { } }
+    }
 }
 
 # Muestra la lista y devuelve los mods elegidos.
@@ -103,7 +113,7 @@ function Select-Mods($List, [string]$Game, [string]$Answer) {
     Write-Host "`nMods disponibles:`n"
     for ($i = 0; $i -lt $List.Count; $i++) {
         $mod = $List[$i]
-        $current = Get-InstalledVersion $Game $mod.id
+        $current = Get-InstalledVersion $Game $mod
         Write-Host "  [$($i + 1)] $($mod.nombre) $($mod.version)" -NoNewline -ForegroundColor White
         if (-not $current) { Write-Host '  (sin instalar)' -ForegroundColor DarkGray }
         elseif ([version]$current -lt [version]$mod.version) { Write-Host "  (tienes $current, hay actualización)" -ForegroundColor Yellow }
@@ -133,6 +143,15 @@ function Copy-Mod([string]$Source, [string]$Game, [string]$Id) {
     if (-not (Test-Path -LiteralPath "$Source\manifest.json")) { throw "El paquete de $Id está incompleto." }
     $target = "$Game\Mods\$Id"
     New-Item -ItemType Directory -Force $target | Out-Null
+    # Si el mod ha cambiado de nombre, la carpeta antigua haría que SMAPI no cargase ninguna de las dos.
+    # Se conserva tu configuración y la carpeta se aparta: SMAPI ignora las que empiezan por punto.
+    foreach ($old in @(Find-Installed $Game (Read-Json "$Source\manifest.json").UniqueID) | Where-Object { $_ -and (Split-Path $_ -Leaf) -ne $Id }) {
+        if ((Test-Path -LiteralPath "$old\config.json") -and -not (Test-Path -LiteralPath "$target\config.json")) { Copy-Item -LiteralPath "$old\config.json" $target }
+        $name = ".$(Split-Path $old -Leaf)-antiguo"
+        while (Test-Path -LiteralPath "$Game\Mods\$name") { $name += '-2' }
+        Rename-Item -LiteralPath $old $name
+        Write-Host "La versión anterior queda apartada en Mods\$name. Puedes borrarla." -ForegroundColor DarkGray
+    }
     Copy-Item "$Source\*" $target -Recurse -Force
     Write-Host "Instalado: $((Read-Json "$target\manifest.json").Name) $((Read-Json "$target\manifest.json").Version)" -ForegroundColor Green
 }
