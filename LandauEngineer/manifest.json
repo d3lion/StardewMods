@@ -1,7 +1,7 @@
 {
   "Name": "LandauEngineer",
   "Author": "d3lion",
-  "Version": "1.0.1",
+  "Version": "1.1.0",
   "Description": "La tienda de Elio, un móvil con apps, y energía, cintas y filtros para automatizar la granja.",
   "UniqueID": "d3lion.StardewMovil",
   "EntryDll": "LandauEngineer.dll",
