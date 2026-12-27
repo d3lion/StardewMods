@@ -6,8 +6,12 @@ OUT = Path(__file__).parent.parent / "assets"
 W, H = 16, 14
 A, B, OWN = 1, 2177, 3489      # primer índice de townInterior, townInterior_2 e interior.png
 ID = "d3lion.StardewMovil"
-art = interior()
-used = {(x // 16, y // 16) for x, y in art.px}
+frames = [interior(k) for k in range(4)]
+used = {(x // 16, y // 16) for art in frames for x, y in art.px}
+tiles = [{t: {} for t in used} for _ in frames]
+for art, cut in zip(frames, tiles):
+    for (x, y), c in art.px.items(): cut[x // 16, y // 16][x, y] = c
+moving = sorted(((x, y) for x, y in used if any(cut[x, y] != tiles[0][x, y] for cut in tiles)), key=lambda t: (t[1], t[0]))      # piezas con movimiento
 
 names = ("Back", "Back2", "Buildings", "Buildings2", "Front", "Front2")
 layers = {n: [[0] * W for _ in range(H)] for n in names}
@@ -65,7 +69,7 @@ put("Front", 13, 6, 324, 2); put("Buildings", 13, 7, 356, 2); put("Front", 13, 7
 actions = {(x, 7): f"{ID}_Mostrador" for x in range(2, 8)}
 actions.update({(1, 4): "Servidores", (1, 5): "Servidores", (2, 5): "Servidores", (1, 9): "Televisores", (2, 9): "Televisores", (1, 8): "Televisores", (2, 8): "Televisores",
                 (9, 9): "Cajas", (9, 10): "Cajas", (9, 11): "Cajas", (11, 4): "Ordenador", (12, 4): "Acreditacion", (13, 7): "Cama", (14, 7): "Cama", (13, 8): "Cama", (14, 8): "Cama",
-                **{(x, 4): "Banco" for x in range(5, 10)}, (11, 3): "Grafica", (12, 3): "Grafica"})
+                **{(x, 4): "Banco" for x in range(5, 10)}, (11, 3): "Grafica", (12, 3): "Grafica", **{(x, y): "Exposicion" for x in (6, 7, 8) for y in (10, 11)}})
 for x, y in actions: assert layers["Buildings"][y][x], ("sin pieza que tocar", x, y)
 for x, y in ((4, 6), (8, 5), (11, 5), (12, 6), (4, 12), (4, 13)): assert not layers["Buildings"][y][x], ("casilla de paso ocupada", x, y)
 
@@ -73,14 +77,15 @@ if __name__ == "__main__":
     day = "Front 9 1 256 Front 9 2 288 Back 9 5 228 Back 9 6 260 Front 13 1 256 Front 13 2 288 Back 13 4 228 Back 13 5 260"
     night = "Front 9 1 1253 Front 9 2 1285 Front 13 1 1253 Front 13 2 1285 " + " ".join(f"Back {x} {y} {PLANKS[y % 4][x % 2]}" for x, y in ((9, 5), (9, 6), (13, 4), (13, 5)))
     csv = "".join(f'<layer id="{i}" name="{n}" width="{W}" height="{H}"><data encoding="csv">{",".join(str(t) for row in g for t in row)}</data></layer>\n' for i, (n, g) in enumerate(layers.items(), 1))
+    anim = "".join(f'<tile id="{y * W + x}"><animation>' + "".join(f'<frame tileid="{(y + k * H * 2) * W + x}" duration="160"/>' for k in range(4)) + "</animation></tile>" for x, y in moving)
     objects = "".join(f'<object id="{i}" name="TileData" x="{x * 16}" y="{y * 16}" width="16" height="16"><properties><property name="Action" value="{a if a.startswith(ID) else f"{ID}_Mirar {a}"}"/></properties></object>\n'
                       for i, ((x, y), a) in enumerate(actions.items(), 1))
     (OUT / "taller.tmx").write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" orientation="orthogonal" renderorder="right-down" width="{W}" height="{H}" tilewidth="16" tileheight="16" infinite="0" nextlayerid="8" nextobjectid="{len(actions) + 1}">
-<properties><property name="Warp" value="4 14 Mountain 43 33"/><property name="Light" value="3 2 4 6 3 4 8 3 4 12 3 4 4 8 4 13 8 4"/><property name="AmbientLight" value="95 95 70"/><property name="DayTiles" value="{day}"/><property name="NightTiles" value="{night}"/></properties>
+<properties><property name="Warp" value="4 14 Mountain 43 33"/><property name="Light" value="3 2 4 6 3 4 8 3 4 12 3 4 4 8 4 13 8 4 7 10 4"/><property name="AmbientLight" value="95 95 70"/><property name="DayTiles" value="{day}"/><property name="NightTiles" value="{night}"/></properties>
 <tileset firstgid="{A}" name="townInterior" tilewidth="16" tileheight="16" tilecount="2176" columns="32"><image source="townInterior.png" width="512" height="1088"/></tileset>
 <tileset firstgid="{B}" name="townInterior_2" tilewidth="16" tileheight="16" tilecount="1312" columns="32"><image source="townInterior_2.png" width="512" height="656"/></tileset>
-<tileset firstgid="{OWN}" name="z_electro" tilewidth="16" tileheight="16" tilecount="{W * H * 2}" columns="{W}"><image source="interior.png" width="{W * 16}" height="{H * 32}"/></tileset>
+<tileset firstgid="{OWN}" name="z_electro" tilewidth="16" tileheight="16" tilecount="{W * H * 8}" columns="{W}"><image source="interior.png" width="{W * 16}" height="{H * 128}"/>{anim}</tileset>
 {csv}<objectgroup id="7" name="Buildings">
 {objects}</objectgroup>
 </map>

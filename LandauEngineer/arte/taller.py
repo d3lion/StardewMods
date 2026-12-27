@@ -1,9 +1,11 @@
 """Dibuja la fachada y los muebles del taller en assets/. Uso: python taller.py
 
-La hoja del interior tiene dos mitades del mismo tamaño que el mapa: arriba el fondo y abajo lo que tapa al jugador.
+La hoja del interior son 4 fotogramas, uno debajo de otro. Cada uno tiene dos mitades del tamaño del mapa: arriba el fondo
+y abajo lo que tapa al jugador.
 Las paredes, el suelo y los muebles corrientes son piezas del propio juego: las coloca mapa.py.
 """
 from pathlib import Path
+import energia
 from lienzo import Lienzo, border, oval, poly, solid
 
 OUT = Path(__file__).parent.parent / "assets"
@@ -62,12 +64,12 @@ def text(im, x, y, word, color, shadow):
         im.stamp(x, y + 1, FONT[ch], {"#": shadow}); im.stamp(x, y, FONT[ch], {"#": color}); x += 5
 
 
-def tv(im, x, y, w, h, ramp, img=CYAN):
+def tv(im, x, y, w, h, ramp, img=CYAN, k=0):
     box(im, x, y, w, h, ramp)
     im.rect(x + 2, y + 2, x + w - 6, y + h - 4, ramp[0]); im.rect(x + 3, y + 3, x + w - 7, y + h - 5, SCREEN)
     for a in range(x + 3, x + w - 6):      # nieve en la pantalla
         for b in range(y + 3, y + h - 4):
-            n = noise(a, b, x + y)
+            n = noise(a, b, x + y + k * 50)
             if n > .62: im.dot(a, b, img if n > .84 else METAL[2])
     im.dot(x + w - 4, y + 3, ORANGE[3]); im.dot(x + w - 4, y + 5, ramp[4]); im.line(x + w - 4, y + 7, x + w - 4, y + h - 4, ramp[1])
 
@@ -242,28 +244,40 @@ def facade(winter=False, night=False):
 W, H = 16, 14      # casillas
 
 
-def interior():
+def interior(k=0):
     back, front = Lienzo(W * 16, H * 16), Lienzo(W * 16, H * 16)
     d, f = back, front
 
     # Tabique entre la tienda y la vivienda, con los colores del marco de las casas del juego
     FRAME = ((92, 24, 40), (178, 74, 40), (226, 118, 52), (250, 156, 82), (255, 194, 122))
-    d.rect(163, 14, 172, 127, FRAME[0]); d.rect(164, 14, 171, 118, FRAME[2])
-    d.rect(165, 14, 166, 118, FRAME[3]); d.line(171, 14, 171, 118, FRAME[1])
-    for y in (30, 58, 88): d.line(164, y, 171, y, FRAME[1]); d.line(164, y + 1, 171, y + 1, FRAME[4])
-    for y in range(18, 118, 7): d.dot(168 + y % 2, y, FRAME[1])
-    d.rect(162, 117, 173, 126, FRAME[0]); d.rect(163, 118, 172, 125, FRAME[2]); d.line(163, 118, 172, 118, FRAME[4]); d.line(163, 125, 172, 125, FRAME[1])
-    for x in range(163, 175): d.dot(x, 127, (92, 44, 36))
-
+    d.rect(162, 14, 173, 103, FRAME[0]); d.rect(163, 14, 172, 102, FRAME[2])
+    d.rect(164, 14, 165, 102, FRAME[4]); d.rect(166, 14, 167, 102, FRAME[3]); d.line(172, 14, 172, 102, FRAME[1])
+    for y in (40, 72): d.line(163, y, 172, y, FRAME[1]); d.line(163, y + 1, 172, y + 1, FRAME[4])
+    for y in range(18, 102, 7): d.dot(169 + y % 2, y, FRAME[1])
+    d.line(163, 102, 172, 102, FRAME[1])
+    # Su frente: el mismo papel y zócalo que las paredes, con un aplique
+    d.rect(162, 104, 173, 126, WOOD[0]); d.rect(163, 104, 172, 115, (60, 138, 158)); d.rect(163, 104, 172, 105, (38, 94, 122))
+    for x, y in ((164, 108), (171, 110), (165, 114)): d.dot(x, y, (110, 196, 204))
+    d.rect(163, 116, 172, 125, WOOD[2]); d.line(163, 116, 172, 116, WOOD[4]); d.line(163, 117, 172, 117, WOOD[1]); d.line(163, 125, 172, 125, WOOD[1])
+    for x in (165, 168, 171): d.line(x, 118, x, 124, WOOD[1])
+    d.rect(166, 107, 169, 113, METAL[0]); d.rect(167, 108, 168, 112, LIT_L); d.dot(168, 112, LIT)
+    for x in range(163, 176): d.dot(x, 127, (92, 44, 36))
     # Pantallas de la pared
     def monitor(x, y, w, h, ramp):
-        box(d, x, y, w, h, ramp); d.rect(x + 2, y + 2, x + w - 3, y + h - 3, SCREEN); d.line(x + 1, y + h, x + w, y + h, (40, 62, 82))
+        d.rect(x + 1, y + h, x + w, y + h + 1, (40, 62, 82))
+        box(d, x, y, w, h, ramp); d.rect(x + 2, y + 2, x + w - 3, y + h - 3, SCREEN)
+        for b in range(y + 3, y + h - 2, 2): d.line(x + 2, b, x + w - 3, b, (30, 46, 76))
     monitor(33, 19, 20, 14, METAL); monitor(55, 17, 13, 10, PLASTIC); monitor(55, 28, 13, 9, METAL); monitor(70, 20, 17, 13, METAL)
     for i, c in enumerate(((240, 236, 226), (246, 214, 70), CYAN, LIME, (222, 98, 210), RED, BLUE, (24, 24, 40))): d.rect(35 + i * 2, 21, 36 + i * 2, 30, c)
-    d.path([(57, 22), (59, 20), (61, 24), (63, 20), (65, 22)], LIME)
-    d.rect(57, 30, 65, 34, (40, 108, 84)); d.rect(59, 31, 61, 33, GREEN[3]); d.dot(63, 32, RED)
-    d.path([(73, 28), (75, 25), (78, 27), (80, 24), (83, 25)], CYAN); d.dot(83, 25, SNOW)
+    for x in range(57, 66): d.dot(x, 21 + (0, -1, -1, 0, 1, 2, 2, 1)[(x + k * 2) % 8], LIME)
+    d.rect(57, 30, 65, 34, (40, 108, 84)); d.rect(58 + k, 31, 60 + k, 33, GREEN[3]); d.dot(64, 32, RED if k % 2 else (120, 40, 52))
+    for i, h in enumerate((3, 5, 4, 7, 6)):                                   # la electricidad que se gasta
+        h += (0, 1, 0, -1)[(k + i) % 4]; d.rect(73 + i * 2, 30 - h, 73 + i * 2, 30, CYAN if i % 2 else TEAL[3])
     d.path([(43, 34), (43, 40), (62, 40), (62, 38)], METAL[0]); d.path([(78, 34), (78, 42), (62, 42)], METAL[0])
+    # Reloj de pared
+    d.fill(oval(136, 26, 5.4, 5.4), (40, 62, 82)); solid(d, oval(135.5, 24.5, 5.4, 5.4), WOOD, depth=1, dither=False); d.fill(oval(135.5, 24.5, 3.6, 3.6), CREAM)
+    d.line(135, 24, 135, 22, METAL[0]); d.line(135, 24, 137, 25, METAL[0]); d.dot(135, 24, RED)
+    d.rect(133, 30, 138, 38, WOOD[0]); d.rect(134, 31, 137, 37, WOOD[1]); pendulo = 134 + (0, 1, 2, 1)[k]; d.line(pendulo + (k > 0), 31, pendulo, 35, METAL[3]); d.rect(pendulo, 35, pendulo + 1, 36, ORANGE[3])
     # Tablero de herramientas
     box(d, 91, 17, 38, 25, WOOD); d.rect(93, 19, 126, 39, CARD[2]); d.line(93, 19, 126, 19, CARD[1])
     for x in range(95, 126, 4):
@@ -282,14 +296,15 @@ def interior():
         box(d, x, 68, 21, 8, WOOD); d.rect(x + 8, 71, x + 12, 72, ORANGE[3]); d.line(x + 8, 73, x + 12, 73, WOOD[0])
     box(d, 90, 43, 19, 17, METAL); d.rect(92, 45, 101, 54, METAL[0]); d.rect(93, 46, 100, 53, (18, 58, 58))
     for x in (95, 98): d.line(x, 46, x, 53, (28, 86, 78))
-    d.path([(93, 51), (95, 47), (97, 52), (99, 47), (100, 49)], LIME)
+    d.path([(x, 49 + (0, -2, -3, -1, 1, 3, 2, 0)[(x + k * 2) % 8]) for x in range(93, 101)], LIME)
     for y, c in ((46, ORANGE[3]), (49, RED), (52, CYAN)): d.rect(104, y, 105, y + 1, c); d.dot(105, y + 1, METAL[0])
     d.line(92, 57, 105, 57, METAL[1])
     box(d, 112, 57, 17, 8, GREEN); d.rect(115, 59, 118, 62, METAL[0]); d.dot(115, 59, METAL[2]); d.line(121, 59, 126, 59, ORANGE[3]); d.line(121, 61, 124, 61, ORANGE[3]); d.dot(126, 62, METAL[4])
     d.path([(133, 62), (135, 54), (142, 48)], METAL[0]); d.path([(134, 62), (136, 54), (143, 49)], METAL[3]); d.rect(130, 61, 137, 63, METAL[0]); d.line(131, 61, 136, 61, METAL[3])
     for x, y in poly([(139, 55), (148, 55), (152, 64), (136, 64)]):
-        if y < 65 and (x + y) % 2: d.dot(x, y, LIT_L)
+        if y < 65: d.dot(x, y, LIT if (x, y) in oval(144, 61, 5, 3.4) else WOOD[4])
     d.stamp(138, 46, ("...KKK...", "..KqyoK..", ".KqyyooK.", ".KyyyooK.", "KqyyyoooK", "KyyyyoooK", "KKKKKKKKK", ".LLLLLLL."), {"K": ORANGE[0], "q": ORANGE[4], "y": ORANGE[3], "o": ORANGE[2], "L": LIT_L})
+    for i in range(3): d.dot(150 + (k + i) % 2, 59 - i * 3 - k % 2, (236, 226, 232, 200 - i * 50))      # humo del soldador
     d.line(151, 62, 157, 55, METAL[4]); d.line(150, 63, 152, 61, METAL[0]); d.rect(156, 52, 158, 55, BLUE); d.dot(156, 52, CYAN)
 
     # Armario de servidores (x 1-2, y 4-5)
@@ -297,13 +312,15 @@ def interior():
     box(d, 18, 45, 22, 50, METAL); d.rect(20, 48, 37, 91, METAL[0])
     for i, y in enumerate(range(49, 88, 7)):
         d.rect(21, y, 36, y + 5, METAL[1]); d.line(21, y, 36, y, METAL[2]); d.line(22, y + 2, 28, y + 2, METAL[0]); d.line(22, y + 4, 28, y + 4, METAL[0])
-        d.dot(31, y + 2, LIME if i % 2 else ORANGE[3]); d.dot(33, y + 2, LIME if i != 3 else RED); d.dot(35, y + 2, CYAN); d.dot(31, y + 4, METAL[0]); d.dot(33, y + 4, METAL[0])
+        d.dot(31, y + 2, (LIME if i % 2 else ORANGE[3]) if noise(i, k, 1) > .4 else METAL[0]); d.dot(33, y + 2, LIME if i != 3 else RED); d.dot(35, y + 2, CYAN if noise(i, k, 2) > .4 else METAL[0]); d.dot(31, y + 4, METAL[0]); d.dot(33, y + 4, METAL[0])
     d.rect(29, 80, 36, 83, CREAM); d.line(30, 81, 35, 81, RED); d.line(30, 82, 33, 82, METAL[1])      # la pegatina
     d.path([(39, 82), (43, 86), (43, 95)], METAL[0])
 
     # Mostrador (x 2-7, y 7)
     d.rect(32, 112, 127, 127, WOOD[0]); d.rect(33, 112, 126, 126, WOOD[1])
     for x in range(34, 124, 23): box(d, x, 113, 22, 13, WOOD); d.rect(x + 3, 116, x + 18, 122, WOOD[1]); d.line(x + 3, 116, x + 18, 116, WOOD[0]); d.line(x + 3, 123, x + 18, 123, WOOD[3])
+    solid(d, oval(80, 119.5, 6.4, 6.4), ORANGE, depth=1, dither=False)        # el rayo de la casa, en cobre
+    d.stamp(78, 116, ("..KK", ".KK.", "KKKK", "..KK", ".KK.", ".K.."), {"K": ORANGE[0]})
     f.rect(30, 101, 129, 113, WOOD[0]); f.rect(31, 102, 128, 111, WOOD[3]); f.line(31, 102, 128, 102, WOOD[4]); f.line(31, 111, 128, 111, WOOD[2]); f.line(31, 112, 128, 112, WOOD[1])
     for x, y in ((34, 109), (62, 104), (70, 108), (92, 104), (120, 109), (76, 105)): f.line(x, y, x + 5, y, WOOD[2])
     # Vitrina de móviles
@@ -313,6 +330,7 @@ def interior():
     f.line(38, 101, 43, 96, GLASS_L); f.line(52, 105, 56, 101, GLASS_L)
     # Café, timbre y caja registradora
     f.stamp(79, 99, (".KKKKK..", "KwbbbwKK", "KwwwwDwK", "KwwwwDKK", "KwwwwDK.", ".KKKKK.."), {"K": METAL[0], "w": CREAM, "D": CREAM_D, "b": (96, 46, 34)})
+    for i in range(3): f.dot(82 + (k + i) % 2, 97 - i * 2 - k % 2, (246, 240, 236, 190 - i * 50))      # vapor del café
     f.stamp(67, 103, ("...K...", "..KyK..", ".KyyoK.", "KyyyooK", "KKKKKKK"), {"K": ORANGE[0], "y": ORANGE[3], "o": ORANGE[2]})
     box(f, 100, 88, 13, 8, METAL); f.rect(102, 90, 110, 93, SCREEN); f.path([(103, 91), (105, 91)], LIME); f.path([(107, 91), (109, 91)], LIME)
     box(f, 97, 95, 21, 14, PLASTIC)
@@ -323,7 +341,27 @@ def interior():
     d.px.update(low); f.px = {p: c for p, c in f.px.items() if p not in low}
 
     # Torre de televisores (x 1-2, y 8-9)
-    tv(d, 17, 142, 23, 18, WOOD); d.line(23, 121, 27, 127, METAL[0]); d.line(34, 120, 29, 127, METAL[0]); d.dot(23, 120, RED); d.dot(34, 119, RED); tv(d, 18, 127, 20, 16, PLASTIC, LIME)
+    tv(d, 17, 142, 23, 18, WOOD, CYAN, k); d.line(23, 121, 27, 127, METAL[0]); d.line(34, 120, 29, 127, METAL[0]); d.dot(23, 120, RED); d.dot(34, 119, RED); tv(d, 18, 127, 20, 16, PLASTIC, LIME, k)
+    # Exposición: tarima con los generadores y una cinta en marcha (x 6-8, y 10-11). Lo que sube a la fila 9 tapa al jugador.
+    d.rect(96, 160, 143, 191, WOOD[0]); d.rect(97, 161, 142, 184, (72, 104, 124)); d.line(97, 161, 142, 161, (112, 150, 166))
+    for x in range(97, 143):                                                  # goma con dibujo de rombos
+        for y in range(162, 185):
+            if (x + y) % 6 == 0 or (x - y) % 6 == 0: d.dot(x, y, (58, 86, 108))
+    d.rect(97, 185, 142, 190, WOOD[2]); d.line(97, 185, 142, 185, WOOD[4]); d.line(97, 190, 142, 190, WOOD[1])
+    for x in range(97, 143):                                                  # franja de aviso
+        for y in (187, 188): d.dot(x, y, ORANGE[3] if (x + y) // 3 % 2 else METAL[0])
+    expo = Lienzo(W * 16, H * 16)
+    for i, pieza in enumerate((energia.motor(k), energia.solar(k), energia.eolico(k))): expo.paste(pieza, 96 + i * 16, 142)
+    for (x, y), c in expo.px.items(): (f if y < 160 else d).dot(x, y, c)
+    d.rect(97, 175, 142, 183, energia.K); d.line(98, 176, 141, 176, energia.TINTA["h"]); d.line(98, 182, 141, 182, energia.TINTA["c"]); d.rect(98, 177, 141, 181, energia.GOMA[1])
+    for x in range(98, 142):
+        paso = (x - k * 4) % 16
+        if paso in (0, 1): d.line(x, 177, x, 181, energia.GOMA[0 if paso == 0 else 2])
+        if 5 <= paso < 13:                                                    # cajitas que viajan por la cinta
+            for j in range(8): d.dot(x, 173 + j, CARD[0] if paso in (5, 12) or j in (0, 7) else CREAM if paso in (8, 9) and j < 4 else CARD[4] if j == 1 else CARD[3] if j < 3 else CARD[2])
+    for x in (97, 137):                                                       # bocas de la cinta
+        d.rect(x, 171, x + 5, 184, energia.K); d.rect(x + 1, 172, x + 4, 183, energia.TINTA["n"]); d.line(x + 1, 172, x + 4, 172, energia.TINTA["o"]); d.line(x + 4, 173, x + 4, 183, energia.TINTA["m"])
+        d.dot(x + 2, 174, LIME if k % 2 else GREEN[1])
     # Cajas de la mudanza (x 9, y 9-11)
     for x, y, w, h in ((144, 156, 16, 16), (145, 144, 14, 13), (144, 171, 16, 17)):
         box(d, x, y, w, h, CARD); d.rect(x + 1, y + 1, x + w - 2, y + 4, CARD[3]); d.line(x + 1, y + 1, x + w - 2, y + 1, CARD[4]); d.line(x + 1, y + 5, x + w - 2, y + 5, CARD[1])
@@ -337,7 +375,7 @@ def interior():
     for x in (178, 193): box(d, x, 66, 13, 11, WOOD); d.rect(x + 5, 70, x + 7, 71, ORANGE[3])
     box(d, 178, 40, 19, 16, PLASTIC); d.rect(180, 42, 194, 52, PLASTIC[0]); d.rect(181, 43, 193, 51, SCREEN)
     for y, w in ((44, 6), (46, 9), (48, 4)): d.line(182, y, 182 + w, y, LIME)
-    d.dot(183, 50, LIME); d.dot(193, 54, LIME)
+    if k < 2: d.line(183, 50, 184, 50, LIME); d.dot(193, 54, LIME)
     d.rect(179, 58, 194, 62, PLASTIC[0]); d.rect(180, 58, 193, 60, PLASTIC[3]); [d.dot(x, 59, PLASTIC[1]) for x in range(181, 193, 2)]
     d.rect(199, 57, 204, 62, METAL[0]); d.rect(200, 57, 203, 61, SNOW); d.line(201, 59, 202, 59, SNOW_DD); d.path([(200, 56), (199, 54)], BLUE)
     # La gráfica enmarcada
@@ -353,7 +391,10 @@ def main():
     for season in ("primavera", "invierno"):
         sheet = Lienzo(192, 112); sheet.paste(facade(season == "invierno"), 0, 0); sheet.paste(facade(season == "invierno", True), 96, 0)
         sheet.save(OUT / f"fachada_{season}.png")
-    interior().save(OUT / "interior.png")
+    sheets = [interior(k) for k in range(4)]
+    whole = Lienzo(sheets[0].w, sheets[0].h * 4)
+    for k, sheet in enumerate(sheets): whole.paste(sheet, 0, k * sheet.h)
+    whole.save(OUT / "interior.png")
 
 
 if __name__ == "__main__":
