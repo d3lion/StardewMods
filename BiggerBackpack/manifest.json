@@ -1,0 +1,10 @@
+{
+  "Name": "BiggerBackpack",
+  "Author": "d3lion",
+  "Version": "1.0.0",
+  "Description": "Pierre vende una mochila más: 12 huecos extra por 50.000 de oro, hasta un total de 48.",
+  "UniqueID": "d3lion.BiggerBackpack",
+  "EntryDll": "BiggerBackpack.dll",
+  "MinimumApiVersion": "4.1.0",
+  "UpdateKeys": [ "UpdateManifest:https://raw.githubusercontent.com/d3lion/StardewMods/main/actualizaciones.json@d3lion.BiggerBackpack" ]
+}
