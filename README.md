@@ -8,6 +8,7 @@ Mis mods para Stardew Valley 1.6, en español.
 | [LandauEngineer](LandauEngineer/) | Antes, Móvil del Valle. La tienda de Elio en la montaña, un móvil con apps, y generadores, cintas y filtros para automatizar la granja. |
 | [Trasplantador](StardewTrasplante/) | Una herramienta para mover tus cultivos de sitio sin perder su crecimiento. |
 | [Silbido](StardewSilbido/) | Pulsa Z para silbar y que tu caballo venga a tu lado, estés donde estés al aire libre. |
+| [BiggerBackpack](BiggerBackpack/) | Pierre vende una mochila más: 12 huecos extra por 50.000 de oro, hasta 48. |
 
 Son independientes: puedes instalar uno solo. Si tienes el bloc y el móvil, el bloc aparece también como app del móvil.
 
@@ -35,7 +36,7 @@ Instala SMAPI y copia en `Mods` la carpeta del mod que hay dentro de `archivos` 
 
 ## Cooperativo
 
-Todos los jugadores deben tener los mismos mods y la misma versión. La excepción es Silbido: basta con que lo tenga quien quiera usarlo.
+Todos los jugadores deben tener los mismos mods y la misma versión. Las excepciones son Silbido y BiggerBackpack: basta con que los tenga quien quiera usarlos.
 
 ## Compilar
 
