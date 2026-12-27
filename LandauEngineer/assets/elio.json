@@ -1,0 +1,65 @@
+{
+  "Dialogos": {
+    "Introduction": "Ah. Clientela. No oí la puerta, llevaba los auriculares.#$b#Elio. Reparo cosas y, cuando se dejan, las invento. El valle me parecía lo bastante tranquilo para las dos.$u",
+    "Mon": "Los lunes todo el mundo descubre que algo se le rompió el domingo.",
+    "Tue": "Hoy ha venido alguien con una radio llena de tierra. No he preguntado.#$b#En este valle es mejor no preguntar por la tierra.$h",
+    "Wed": "Si algo hace un ruido raro, no lo golpees.#$e#Bueno. Un golpe. Pero con cariño.$h",
+    "Thu": "Linus me trajo ayer una antena que encontró en el lago. Funciona mejor que las mías.#$b#No sé cómo sentirme al respecto.",
+    "Fri": "Al cerrar me acercaré al salón. Un rato. Hay una esquina sin ruido.",
+    "Sat": "Los sábados son buenos. Vienen a mirar, no compran, y yo puedo soldar en paz.",
+    "Sun": "Hoy está cerrado. Si se te ha roto algo, seguirá roto mañana.#$b#...Perdona. Eso ha sonado peor que en mi cabeza.$s",
+    "Mon2": "Antes trabajaba para una empresa grande. Muchas pantallas y ninguna ventana.#$b#Aquí tengo dos ventanas. Salgo ganando.$h",
+    "Thu2": "¿Te sirve el móvil? Si alguna app se queda colgada, dímelo a mí. No a Lewis.#$b#La última vez intentó arreglarlo con un comunicado.$h",
+    "Sun2": "Los domingos me siento junto al lago sin nada enchufado.#$b#Al principio me ponía nervioso. Ahora solo un poco.",
+    "Wed4": "La empresa de la que te hablé... era Joja.#$b#Ya. Esa cara es la que esperaba.$s",
+    "Sat4": "Tu móvil no me manda nada a mí. Ni a nadie. Lo comprobé tres veces.#$b#Cuando has visto lo otro por dentro, compruebas las cosas tres veces.$u",
+    "Tue6": "¿Te has fijado en las tarjetas de socio de Joja? Cada compra queda anotada. Quién, cuándo, cuánto.#$b#La gente cree que es por los descuentos.$u",
+    "Fri6": "Pierre me ha saludado hoy. Me ha preguntado por la familia y todo.#$b#Cada vez que es amable conmigo me siento un poco peor.$s",
+    "Mon8": "Te debo la verdad. Aquel sistema, el de las tarjetas... lo escribí yo.#$b#Sabía qué compraba cada vecino y cuándo se quedaba sin dinero. Con eso Joja bajaba justo los precios que hundían a Pierre.$s#$b#No me dijeron para qué era. Y yo no pregunté, que es peor.$s",
+    "Thu8": "Me fui el día que vi a Pierre en una de mis gráficas. Era solo una línea roja bajando.#$b#Tardé demasiado en ver que la línea tenía una hija y un escaparate.$s",
+    "Sun10": "Voy a contárselo a Pierre. No sé cuándo, pero lo haré.#$b#Es más fácil pensarlo desde que alguien lo sabe y sigue viniendo.$l",
+    "Wed10": "He dejado de comprobar la puerta tres veces por la noche. Ahora la compruebo dos.#$b#Creo que tienes algo que ver.$l",
+    "winter_Mon": "El frío le sienta bien a los circuitos. A mí no tanto.",
+    "summer_Mon": "Con este calor el armario de servidores parece un horno. He tostado pan encima. No se lo digas a nadie.$h",
+    "fall_Tue": "En otoño la señal llega más limpia. Menos hojas en medio.#$b#También es más bonito, supongo.",
+    "GreenRain": "¿Lluvia verde? No tengo ningún sensor para eso.#$b#Quédate bajo techo hasta que tenga uno.$u",
+    "breakUp": "Entiendo. Gracias por decírmelo a la cara.$s",
+    "divorced": "No tengo nada que decir.$a"
+  },
+  "Horarios": {
+    "spring": "900 {T} 4 6 2/1700 {T} 8 5 0/1900 Mountain 48 34 1/2100 {T} 11 5 0/2300 {T} 12 6 2",
+    "Tue": "900 {T} 4 6 2/1700 Town 87 60 0/1930 {T} 8 5 0/2130 {T} 11 5 0/2300 {T} 12 6 2",
+    "Fri": "900 {T} 4 6 2/1700 Saloon 2 21 2/2200 {T} 12 6 2",
+    "Sun": "900 {T} 11 5 0/1100 Mountain 48 34 1/1600 {T} 8 5 0/2100 {T} 11 5 0/2300 {T} 12 6 2",
+    "rain": "900 {T} 4 6 2/1700 {T} 8 5 0/2100 {T} 11 5 0/2300 {T} 12 6 2",
+    "GreenRain": "900 {T} 8 5 0/2100 {T} 11 5 0/2300 {T} 12 6 2"
+  },
+  "Gustos": "¿Para mí? Es justo lo que habría elegido yo. Gracias, de verdad.$h/787 253 206/Esto me viene bien. Gracias./395 338 334 335 336 337 -5/Mm. Le buscaré un sitio./-20 -81/Joja. No hace falta que me lo recuerdes./167 168 169 170 171 172 JojaCola/Gracias. No tenías por qué./-4 -80/",
+  "Carta": "Hola, @:^Soy Elio. He abierto un taller de electrónica en la montaña, junto al lago, pasada la casa de Robin.^^Estoy montando un teléfono que funcione en el valle y me falta cobre para los circuitos. Si me traes tres lingotes, termino el primero y es para ti, a precio de vecino.^^-Elio^^P. D.: abro de 9:00 a 17:00. Los domingos no.",
+  "CartaEnergia": "Hola, @:^El móvil era solo el principio. He terminado los planos de unas cintas que llevan cosas de un cofre a una máquina sin que tengas que estar delante.^^Funcionan con energía: carbón, pilas, sol, viento o la corriente del río. Tengo los aparatos y los planos en el mostrador.^^Te mando diez cintas para que las pruebes. En el móvil tienes una app nueva que explica cómo se montan.^^-Elio^^P. D.: esto no lo vende Joja. Lo he comprobado.",
+  "Encargo": {
+    "Titulo": "Cobertura en el valle",
+    "Texto": "Elio ha abierto un taller de electrónica en la montaña, al este de la casa de Robin. Necesita cobre para terminar un teléfono móvil.",
+    "Objetivo": "Lleva 3 lingotes de cobre a Elio.",
+    "Respuesta": "Buen cobre. Dame un segundo...#$b#Ya está. Tiene cobertura, pantalla y ninguna intención de espiarte. Las tres cosas las he comprobado.$h#$b#Lo tienes en el mostrador cuando lo quieras."
+  },
+  "Mostrador": [
+    "Si no sabes para qué sirve, pregunta. Si lo sé, te lo digo.",
+    "Todo lo que ves funciona. Lo que no funciona está detrás.",
+    "Mira sin prisa. Yo estoy soldando.",
+    "Los planos cuestan una vez. Los aparatos, cada vez. Tú verás.",
+    "Si una cinta se para, mira la energía antes de culpar a la cinta."
+  ],
+  "MostradorSinCobre": "El teléfono está casi terminado. Me faltan los tres lingotes de cobre.",
+  "Cerrado": "No hay nadie en el mostrador. Un cartel dice: «De 9:00 a 17:00. Domingos, no».",
+  "Objetos": {
+    "Servidores": "Un armario de servidores. Una pegatina dice: «NO ENVIAR NADA A NADIE».",
+    "Televisores": "Dos televisores viejos emiten la misma nieve con dos segundos de diferencia.",
+    "Cajas": "Cajas de una mudanza sin deshacer. En una, alguien ha tachado el logotipo de Joja con rotulador.",
+    "Ordenador": "La pantalla pide una contraseña. Debajo pone: «Pista: lo que nunca pregunté».",
+    "Acreditacion": "Una acreditación vuelta del revés. Se transparenta un logotipo azul.",
+    "Banco": "Un osciloscopio, un soldador caliente y un café frío.",
+    "Grafica": "Una gráfica enmarcada con una línea roja. No pone de qué es.",
+    "Cama": "Una cama hecha con precisión milimétrica."
+  }
+}
