@@ -4,7 +4,7 @@
 #   mods.json                 la lista que lee el instalador general
 # También actualiza actualizaciones.json, con el que SMAPI avisa de versiones nuevas.
 $ErrorActionPreference = 'Stop'
-$projects = 'StardewBlocNotas', 'StardewMovil', 'StardewTrasplante'
+$projects = 'StardewBlocNotas', 'LandauEngineer', 'StardewTrasplante', 'StardewSilbido'
 $dist = "$PSScriptRoot\dist"
 $stage = "$dist\preparacion"
 $page = 'https://github.com/d3lion/StardewMods/releases/latest'
@@ -36,7 +36,7 @@ foreach ($id in $projects) {
     New-Zip $name
 
     $mods += [ordered]@{
-        id = $id; nombre = $manifest.Name; version = $manifest.Version; descripcion = $manifest.Description
+        id = $id; unico = $manifest.UniqueID; nombre = $manifest.Name; version = $manifest.Version; descripcion = $manifest.Description
         archivo = "$name.zip"; sha256 = (Get-FileHash "$dist\$name.zip").Hash
     }
     $updates[$manifest.UniqueID] = [ordered]@{ Name = $manifest.Name; ModPageUrl = $page; Versions = @([ordered]@{ Version = $manifest.Version }) }
