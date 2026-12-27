@@ -15,7 +15,7 @@
                                              "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
                                              "Versions":  [
                                                               {
-                                                                  "Version":  "1.0.1"
+                                                                  "Version":  "1.1.0"
                                                               }
                                                           ]
                                          },
@@ -30,6 +30,15 @@
                                               },
                  "d3lion.StardewSilbido":  {
                                                "Name":  "Silbido",
+                                               "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                               "Versions":  [
+                                                                {
+                                                                    "Version":  "1.0.0"
+                                                                }
+                                                            ]
+                                           },
+                 "d3lion.BiggerBackpack":  {
+                                               "Name":  "BiggerBackpack",
                                                "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
                                                "Versions":  [
                                                                 {
