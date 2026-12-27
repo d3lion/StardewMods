@@ -34,7 +34,9 @@ public sealed class ModEntry : Mod
         _ = new Taller(helper);
         Factory.Load(helper);
         Grid.Load(helper, this.Monitor);
-        Belts.Load(helper, new Harmony(this.ModManifest.UniqueID));
+        var harmony = new Harmony(this.ModManifest.UniqueID);
+        Belts.Load(helper, harmony);
+        Anfitrion.Load(helper, this.Monitor, harmony);
         helper.Events.Content.AssetRequested += this.OnAssetRequested;
         helper.Events.GameLoop.GameLaunched += (_, _) => Notes = helper.ModRegistry.GetApi<IBlocNotasApi>("BlocNotas.StardewBlocNotas");
         helper.Events.GameLoop.SaveLoaded += (_, _) => { GameData.Clear(); this.UpdateNotesIcon(); };
