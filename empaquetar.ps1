@@ -45,7 +45,12 @@ Add-Installer 'StardewMods-Instalador'
 New-Zip 'StardewMods-Instalador'
 
 $utf8 = New-Object Text.UTF8Encoding $false
-[IO.File]::WriteAllText("$dist\mods.json", (ConvertTo-Json @{ mods = $mods } -Depth 5), $utf8)
+# Con la huella del instalador, uno antiguo sabe que tiene que actualizarse.
+$installer = [ordered]@{
+    archivo = 'StardewMods-Instalador.zip'; sha256 = (Get-FileHash "$dist\StardewMods-Instalador.zip").Hash
+    script = (Get-FileHash "$PSScriptRoot\instalador\instalar.ps1").Hash
+}
+[IO.File]::WriteAllText("$dist\mods.json", (ConvertTo-Json ([ordered]@{ instalador = $installer; mods = $mods }) -Depth 5), $utf8)
 [IO.File]::WriteAllText("$PSScriptRoot\actualizaciones.json", (ConvertTo-Json ([ordered]@{ Format = '1.0.0'; Mods = $updates }) -Depth 6), $utf8)
 Remove-Item $stage -Recurse -Force
 Get-ChildItem $dist

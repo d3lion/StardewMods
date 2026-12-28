@@ -20,7 +20,7 @@ Son independientes: puedes instalar uno solo. Si tienes el bloc y el móvil, el 
 2. Abre la carpeta extraída y haz doble clic en **`Instalar.bat`**.
 3. Elige los mods que quieras. Descarga siempre la última versión.
 
-Vuelve a abrirlo para actualizar: indica qué tienes instalado y qué ha cambiado. Conserva tu configuración y tus partidas. Si falta [SMAPI](https://smapi.io), el cargador de mods, lo descarga de su GitHub oficial y lo instala.
+Vuelve a abrirlo para actualizar: indica qué tienes instalado y qué ha cambiado. Conserva tu configuración y tus partidas. Si encuentra un mod repetido, que SMAPI no cargaría, deja una sola copia y aparta las demás sin borrarlas. Si falta [SMAPI](https://smapi.io), el cargador de mods, lo descarga de su GitHub oficial y lo instala.
 
 Si Windows muestra un aviso azul, es porque el instalador no está firmado: **Más información → Ejecutar de todas formas**. Es un script de texto que puedes leer en [`instalador/`](instalador/).
 
