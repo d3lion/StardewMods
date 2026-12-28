@@ -9,6 +9,8 @@ Mis mods para Stardew Valley 1.6, en español.
 | [Trasplantador](StardewTrasplante/) | Una herramienta para mover tus cultivos de sitio sin perder su crecimiento. |
 | [Silbido](StardewSilbido/) | Pulsa Z para silbar y que tu caballo venga a tu lado, estés donde estés al aire libre. |
 | [BiggerBackpack](BiggerBackpack/) | Pierre vende una mochila más: 12 huecos extra por 50.000 de oro, hasta 48. |
+| [Armario](StardewArmario/) | Un armario que te regala Robin: guarda conjuntos de equipo y herramientas con nombre y cámbiate con un clic. |
+| [Cocina exterior](StardewCocina/) | Robin construye en tu granja una cocina al aire libre con su propia nevera. |
 
 Son independientes: puedes instalar uno solo. Si tienes el bloc y el móvil, el bloc aparece también como app del móvil.
 
