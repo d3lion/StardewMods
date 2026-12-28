@@ -6,6 +6,7 @@ param(
     [string]$GamePath,
     [string]$Mods,          # sin preguntar: "todos" o los números o nombres separados por comas
     [switch]$SinAcceso,     # no crea el acceso directo
+    [switch]$SinActualizar, # no busca un instalador más nuevo
     [string]$Origen = 'https://github.com/d3lion/StardewMods/releases/latest/download'
 )
 $ErrorActionPreference = 'Stop'
@@ -93,12 +94,30 @@ function Install-Smapi([string]$Game, [string]$Temp) {
 
 function Read-Json([string]$Path) { Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json }
 
-# Carpetas de Mods donde está un mod, según su identificador: la carpeta puede tener un nombre antiguo.
+# Carpetas donde está un mod, según su identificador y a cualquier profundidad: puede tener otro nombre o estar dentro
+# de una carpeta extraída en Mods. Como SMAPI, ignora las que empiezan por punto. Primero, la versión más nueva.
 function Find-Installed([string]$Game, [string]$UniqueId) {
     if (-not $UniqueId) { return }
-    foreach ($folder in Get-ChildItem -LiteralPath "$Game\Mods" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '.*' }) {
-        $manifest = Join-Path $folder.FullName 'manifest.json'
-        if (Test-Path -LiteralPath $manifest) { try { if ((Read-Json $manifest).UniqueID -eq $UniqueId) { $folder.FullName } } catch { } }
+    $root = "$Game\Mods"
+    Get-ChildItem -LiteralPath $root -Recurse -File -Filter 'manifest.json' -ErrorAction SilentlyContinue |
+        Where-Object { $_.DirectoryName -ne $root -and $_.DirectoryName.Substring($root.Length) -notlike '*\.*' } |
+        ForEach-Object { try { $json = Read-Json $_.FullName; if ($json.UniqueID -eq $UniqueId) { [pscustomobject]@{ Path = $_.DirectoryName; Version = [version]$json.Version } } } catch { } } |
+        Sort-Object Version -Descending | ForEach-Object { $_.Path }
+}
+
+# Deja una sola copia de un mod: con dos, SMAPI no carga ninguna. Las demás se apartan en Mods con un punto delante,
+# que SMAPI ignora, y no se borra nada. Si la carpeta que se queda no tiene config.json, hereda el de la más nueva.
+function Remove-Duplicates([string]$Game, [string]$UniqueId, [string]$Keep) {
+    foreach ($old in @(Find-Installed $Game $UniqueId) | Where-Object { $_ -and $_ -ne $Keep -and -not $_.StartsWith("$Keep\", 'OrdinalIgnoreCase') }) {
+        if ((Test-Path -LiteralPath "$old\config.json") -and -not (Test-Path -LiteralPath "$Keep\config.json")) {
+            New-Item -ItemType Directory -Force $Keep | Out-Null
+            Copy-Item -LiteralPath "$old\config.json" $Keep
+        }
+        $name = ".$(Split-Path $old -Leaf)-antiguo"
+        while (Test-Path -LiteralPath "$Game\Mods\$name") { $name += '-2' }
+        try { [IO.Directory]::Move($old, "$Game\Mods\$name") } # todo o nada, a diferencia de Move-Item
+        catch { throw "No puedo apartar una copia repetida del mod: $old. Cierra las ventanas que la usen o bórrala, y repite." }
+        Write-Host "Copia repetida o antigua apartada: $($old.Substring($Game.Length + 1)) -> Mods\$name. Puedes borrarla." -ForegroundColor DarkGray
     }
 }
 
@@ -142,16 +161,9 @@ function Select-Mods($List, [string]$Game, [string]$Answer) {
 function Copy-Mod([string]$Source, [string]$Game, [string]$Id) {
     if (-not (Test-Path -LiteralPath "$Source\manifest.json")) { throw "El paquete de $Id está incompleto." }
     $target = "$Game\Mods\$Id"
+    # Antes de copiar: si algo falla a medias, no quedan dos copias.
+    Remove-Duplicates $Game (Read-Json "$Source\manifest.json").UniqueID $target
     New-Item -ItemType Directory -Force $target | Out-Null
-    # Si el mod ha cambiado de nombre, la carpeta antigua haría que SMAPI no cargase ninguna de las dos.
-    # Se conserva tu configuración y la carpeta se aparta: SMAPI ignora las que empiezan por punto.
-    foreach ($old in @(Find-Installed $Game (Read-Json "$Source\manifest.json").UniqueID) | Where-Object { $_ -and (Split-Path $_ -Leaf) -ne $Id }) {
-        if ((Test-Path -LiteralPath "$old\config.json") -and -not (Test-Path -LiteralPath "$target\config.json")) { Copy-Item -LiteralPath "$old\config.json" $target }
-        $name = ".$(Split-Path $old -Leaf)-antiguo"
-        while (Test-Path -LiteralPath "$Game\Mods\$name") { $name += '-2' }
-        Rename-Item -LiteralPath $old $name
-        Write-Host "La versión anterior queda apartada en Mods\$name. Puedes borrarla." -ForegroundColor DarkGray
-    }
     Copy-Item "$Source\*" $target -Recurse -Force
     Write-Host "Instalado: $((Read-Json "$target\manifest.json").Name) $((Read-Json "$target\manifest.json").Version)" -ForegroundColor Green
 }
@@ -184,7 +196,19 @@ try {
     if ($bundled) { foreach ($folder in $bundled) { $install += [pscustomobject]@{ Id = $folder.Name; Source = $folder.FullName } } }
     else {
         Save-File "$Origen/mods.json" "$temp\mods.json" 'la lista de mods'
-        $list = @((Read-Json "$temp\mods.json").mods)
+        $index = Read-Json "$temp\mods.json"
+        # Un instalador guardado de hace tiempo se pone al día solo: descarga el actual y sigue con él.
+        if ($index.instalador -and -not $SinActualizar -and (Get-FileHash -LiteralPath $PSCommandPath).Hash -ne $index.instalador.script) {
+            Expand-Download "$Origen/$($index.instalador.archivo)" $index.instalador.sha256 'el instalador actualizado' "$temp\instalador"
+            $new = Get-ChildItem "$temp\instalador" -Recurse -Filter 'instalar.ps1' | Select-Object -First 1
+            if (-not $new) { throw 'La descarga del instalador está incompleta.' }
+            $options = @('-GamePath', $game, '-Origen', $Origen, '-SinActualizar')
+            if ($Mods) { $options += '-Mods', $Mods }
+            if ($SinAcceso) { $options += '-SinAcceso' }
+            & "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $new.FullName @options
+            exit $LASTEXITCODE
+        }
+        $list = @($index.mods)
         foreach ($mod in @(Select-Mods $list $game $Mods)) {
             Expand-Download "$Origen/$($mod.archivo)" $mod.sha256 "$($mod.nombre) $($mod.version)" "$temp\$($mod.id)"
             $dll = Get-ChildItem "$temp\$($mod.id)" -Recurse -Filter "$($mod.id).dll" | Select-Object -First 1
@@ -203,6 +227,11 @@ try {
     else { Write-Host "SMAPI: ya instalado ($installed)" }
 
     foreach ($mod in $install) { Copy-Mod $mod.Source $game $mod.Id }
+    # También los que no has elegido, si estaban repetidos: se queda la copia más nueva.
+    foreach ($mod in $list | Where-Object { $install.Id -notcontains $_.id }) {
+        $copies = @(Find-Installed $game $mod.unico)
+        if ($copies.Count -gt 1) { Remove-Duplicates $game $mod.unico $copies[0] }
+    }
 
     if (-not $SinAcceso) {
         $link = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Stardew Valley (con mods).lnk'
