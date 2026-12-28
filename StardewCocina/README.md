@@ -13,7 +13,7 @@ En la carpintería de Robin, en **Construir edificios de granja**: 10.000 de oro
 - Clic derecho en el **horno o la encimera**: cocinar.
 - Clic derecho en la **nevera azul**: guardar ingredientes (36 huecos).
 
-Al cocinar cuentan lo que llevas encima, esa nevera, la de tu casa y las neveras pequeñas que haya en la granja. Puedes construir varias cocinas, y moverlas con Robin sin vaciarlas.
+Al cocinar cuentan lo que llevas encima, esa nevera, la de tu casa y las neveras pequeñas que haya en la granja. De noche, el horno y los farolillos alumbran. Puedes construir varias cocinas, y moverlas con Robin sin vaciarlas.
 
 Si demueles una con cosas dentro, aparecen en la caja de objetos perdidos, en casa del alcalde.
 

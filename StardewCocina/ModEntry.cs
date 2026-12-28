@@ -46,7 +46,7 @@ public sealed class ModEntry : Mod
                 Name = "Cocina exterior",
                 Description = "Una cocina al aire libre con horno, encimera y su propia nevera.",
                 Texture = TextureName,
-                SourceRect = new Rectangle(0, 0, 80, 80),
+                SourceRect = new Rectangle(0, 0, 80, 96),
                 Size = new Point(5, 2),
                 FadeWhenBehind = true,
                 Builder = "Robin",
@@ -59,6 +59,11 @@ public sealed class ModEntry : Mod
                     new() { ItemId = "(O)335", Amount = 5 },
                 },
                 Chests = new List<BuildingChest> { new() { Id = FridgeName, Type = BuildingChestType.Chest } },
+                DrawLayers = new List<BuildingDrawLayer>
+                {
+                    new() { Id = "Fuego", SourceRect = new Rectangle(80, 0, 12, 9), DrawPosition = new Vector2(10, 77), FrameCount = 4, FramesPerRow = 4, FrameDuration = 120 },
+                    new() { Id = "Humo", SourceRect = new Rectangle(80, 24, 16, 24), DrawPosition = new Vector2(6, -21), FrameCount = 8, FramesPerRow = 8, FrameDuration = 160 },
+                },
                 DefaultAction = CookAction,
                 ActionTiles = new List<BuildingActionTile>
                 {

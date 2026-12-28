@@ -18,6 +18,7 @@ namespace StardewCocina;
 /// <summary>Cocinar, abrir la nevera y repartirlas entre varios jugadores.</summary>
 public static class Kitchen
 {
+    private const string LightPrefix = ModEntry.Id + "_Luz_";
     private static readonly List<(GameLocation Location, Chest Fridge)> Kitchens = new();
 
     /// <summary>Neveras de las casas. El juego solo atiende sus bloqueos si hay alguien dentro.</summary>
@@ -106,10 +107,16 @@ public static class Kitchen
         HomeFridges.Clear();
         if (!Context.IsWorldReady)
             return;
+        foreach (string id in Game1.currentLightSources.Keys.Where(id => id.StartsWith(LightPrefix)).ToList())
+            Game1.currentLightSources.Remove(id);
         Utility.ForEachBuilding(building =>
         {
             if (building.buildingType.Value == ModEntry.BuildingId && building.GetParentLocation() is { } location && building.GetBuildingChest(ModEntry.FridgeName) is { } fridge)
+            {
                 Kitchens.Add((location, fridge));
+                if (location == Game1.currentLocation && building.daysOfConstructionLeft.Value <= 0)
+                    AddLights(building);
+            }
             return true;
         });
         if (Kitchens.Count == 0)
@@ -117,6 +124,17 @@ public static class Kitchen
         foreach (Farmer farmer in Game1.getAllFarmers())
             if (Utility.getHomeOfFarmer(farmer) is FarmHouse home)
                 HomeFridges[home.fridge.Value.GetMutex()] = home;
+    }
+
+    /// <summary>De noche alumbran el fuego del horno y los dos farolillos.</summary>
+    private static void AddLights(Building building)
+    {
+        Vector2 corner = new(building.tileX.Value * 64, (building.tileY.Value + building.tilesHigh.Value) * 64 - 96 * 4);
+        foreach ((int x, int y, float radius) in new[] { (15, 82, 1.5f), (27, 41, 1f), (61, 41, 1f) })
+        {
+            string id = $"{LightPrefix}{building.id.Value}_{x}";
+            Game1.currentLightSources[id] = new LightSource(id, LightSource.lantern, corner + new Vector2(x, y) * 4, radius, new Color(0, 60, 130));
+        }
     }
 
     /// <summary>El juego no atiende los bloqueos de los cofres de edificios ni los de una casa vacía: se hace aquí.</summary>
