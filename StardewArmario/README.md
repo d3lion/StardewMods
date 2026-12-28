@@ -15,6 +15,8 @@ Hazte amigo de Robin. Al llegar a **4 corazones**, te llega por carta a la maña
 3. Abre el armario, pulsa **Guardar lo que llevo** y ponle nombre.
 4. Para cambiarte, ábrelo y pulsa **Poner**.
 
+Al pasar el cursor por un conjunto, el probador de la izquierda te enseña con esa ropa (si la ventana del juego es lo bastante ancha).
+
 Cada conjunto guarda sombrero, camisa, pantalón, botas, los dos anillos, la baratija y los 12 huecos de la barra de herramientas. Puedes crear todos los que quieras, y en cada uno:
 
 - **Lápiz**: cambia el nombre.
