@@ -11,6 +11,8 @@ Mis mods para Stardew Valley 1.6, en español.
 | [BiggerBackpack](BiggerBackpack/) | Pierre vende una mochila más: 12 huecos extra por 50.000 de oro, hasta 48. |
 | [Armario](StardewArmario/) | Un armario que te regala Robin: guarda conjuntos de equipo y herramientas con nombre y cámbiate con un clic. |
 | [Cocina exterior](StardewCocina/) | Robin construye en tu granja una cocina al aire libre con su propia nevera. |
+| [Permiso](StardewPermiso/) | Pulsa B para pedir a un vecino o a tu mascota que se aparte cuando te corta el paso. |
+| [Riego de techo](StardewRiego/) | Robin instala regaderas de iridio en el techo del invernadero: riegan solas todas las parcelas cada mañana. |
 
 Son independientes: puedes instalar uno solo. Si tienes el bloc y el móvil, el bloc aparece también como app del móvil.
 
@@ -38,7 +40,7 @@ Instala SMAPI y copia en `Mods` la carpeta del mod que hay dentro de `archivos` 
 
 ## Cooperativo
 
-Todos los jugadores deben tener los mismos mods y la misma versión. Las excepciones son Silbido y BiggerBackpack: basta con que los tenga quien quiera usarlos.
+Todos los jugadores deben tener los mismos mods y la misma versión. Las excepciones son Silbido y BiggerBackpack, que basta con que los tenga quien quiera usarlos, y Permiso, que necesitan el anfitrión y quien quiera usarlo.
 
 ## Compilar
 
