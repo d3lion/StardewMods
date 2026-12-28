@@ -45,6 +45,24 @@
                                                                     "Version":  "1.0.0"
                                                                 }
                                                             ]
-                                           }
+                                           },
+                 "d3lion.StardewArmario":  {
+                                               "Name":  "Armario",
+                                               "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                               "Versions":  [
+                                                                {
+                                                                    "Version":  "1.0.0"
+                                                                }
+                                                            ]
+                                           },
+                 "d3lion.StardewCocina":  {
+                                              "Name":  "Cocina exterior",
+                                              "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                              "Versions":  [
+                                                               {
+                                                                   "Version":  "1.0.0"
+                                                               }
+                                                           ]
+                                          }
              }
 }
