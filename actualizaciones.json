@@ -63,6 +63,24 @@
                                                                    "Version":  "1.0.0"
                                                                }
                                                            ]
-                                          }
+                                          },
+                 "d3lion.StardewPermiso":  {
+                                               "Name":  "Permiso",
+                                               "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                               "Versions":  [
+                                                                {
+                                                                    "Version":  "1.0.0"
+                                                                }
+                                                            ]
+                                           },
+                 "d3lion.StardewRiego":  {
+                                             "Name":  "Riego de techo",
+                                             "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                             "Versions":  [
+                                                              {
+                                                                  "Version":  "1.0.0"
+                                                              }
+                                                          ]
+                                         }
              }
 }
