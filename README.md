@@ -5,7 +5,7 @@ Mis mods para Stardew Valley 1.6, en español.
 | Mod | Qué hace |
 |---|---|
 | [Bloc de Notas](StardewBlocNotas/) | Un bloc dentro del juego, con varias páginas. En cooperativo podéis leer el bloc de los demás. |
-| [LandauEngineer](LandauEngineer/) | Antes, Móvil del Valle. La tienda de Elio en la montaña, un móvil con apps, y generadores, cintas y filtros para automatizar la granja. |
+| [Móvil del Valle](StardewMovil/) | Una tienda de electrónica en la montaña, un vecino nuevo y un móvil con apps: calendario, horarios, IPTV, carpintería y enciclopedias. |
 | [Trasplantador](StardewTrasplante/) | Una herramienta para mover tus cultivos de sitio sin perder su crecimiento. |
 | [Silbido](StardewSilbido/) | Pulsa Z para silbar y que tu caballo venga a tu lado, estés donde estés al aire libre. |
 | [BiggerBackpack](BiggerBackpack/) | Pierre vende una mochila más: 12 huecos extra por 50.000 de oro, hasta 48. |
@@ -42,7 +42,7 @@ Todos los jugadores deben tener los mismos mods y la misma versión. Las excepci
 
 Necesitas el SDK de .NET 6 o posterior y el juego con SMAPI.
 
-- `dotnet build LandauEngineer` compila un mod y lo copia a `Mods`.
+- `dotnet build StardewMovil` compila un mod y lo copia a `Mods`.
 - `empaquetar.ps1` crea en `dist/` todo lo que se sube a cada publicación.
 
 ## Licencia
