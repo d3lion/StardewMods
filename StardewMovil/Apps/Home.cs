@@ -85,6 +85,20 @@ public static class AppList
             "Sigue los objetivos del Gremio de Aventureros y sus premios.",
             "Trae una guía de armas y consejos para bajar a las minas.",
         }, 1500, new Color(128, 40, 48), p => p.Open(CombatApp.Create())),
+        new("Equipo", "Equipo", "Anillos, botas y amuletos: cuáles llevar a cada sitio.", new[]
+        {
+            "Descubre qué ponerte para la mina, el volcán, pescar o pelear.",
+            "Mira qué hace cada pieza, con números, y cómo se consigue.",
+            "Comprueba qué llevas puesto y qué tienes guardado.",
+            "Trae una guía para combinar anillos y mejorar amuletos.",
+        }, 1500, new Color(56, 82, 122), p => p.Open(EquipmentApp.Create())),
+        new("Cocina", "Cocina", "Recetas y comidas: qué hacen y cuál comer en cada momento.", new[]
+        {
+            "Descubre la mejor comida para la mina, pescar, cultivar o pelear.",
+            "Consulta ingredientes, efectos, vida y energía de cada plato.",
+            "Mira cómo aprender cada receta y cuándo sale en la tele.",
+            "Entérate de qué puedes cocinar ya con lo que tienes guardado.",
+        }, 1500, new Color(30, 108, 84), p => p.Open(CookingApp.Create())),
         new("Peces", "Peces", "Dónde, a qué hora y con qué clima sale cada pez.", new[]
         {
             "Los que puedes pescar hoy salen los primeros.",
@@ -119,12 +133,12 @@ public static class AppList
 
 public sealed class HomeScreen : Screen
 {
-    private const int Columns = 3;
     private const int ClockHeight = 124;
     private static readonly string[] Days = { "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado" };
 
     private readonly List<(App App, Rectangle Bounds)> Tiles = new();
     public bool ShowClock { get; private set; }
+    private bool Compact;
 
     public override bool FullScreen => true;
 
@@ -132,15 +146,18 @@ public sealed class HomeScreen : Screen
     {
         this.Tiles.Clear();
         List<App> apps = AppList.All.Where(a => a.Owned).ToList();
-        int cell = this.Area.Width / Columns;
+        // En ventanas bajas no caben cinco filas: cuatro columnas y nombres más pequeños.
+        this.Compact = apps.Count > 12 && this.Area.Height < 5 * 94;
+        int columns = this.Compact ? 4 : 3;
+        int cell = this.Area.Width / columns;
         // Con pocas apps, los iconos se ven más grandes.
-        int rows = System.Math.Max(3, (apps.Count + Columns - 1) / Columns);
+        int rows = System.Math.Max(3, (apps.Count + columns - 1) / columns);
         // En ventanas bajas el reloj deja su sitio a las apps.
         this.ShowClock = this.Area.Height - ClockHeight >= rows * 120;
         int top = this.Area.Y + (this.ShowClock ? ClockHeight : 8);
         int height = Math.Min(156, (this.Area.Bottom - top) / rows);
         for (int i = 0; i < apps.Count; i++)
-            this.Tiles.Add((apps[i], new Rectangle(this.Area.X + i % Columns * cell, top + i / Columns * height, cell, height)));
+            this.Tiles.Add((apps[i], new Rectangle(this.Area.X + i % columns * cell, top + i / columns * height, cell, height)));
     }
 
     public override void Click(int x, int y)
@@ -165,7 +182,7 @@ public sealed class HomeScreen : Screen
             var icon = new Rectangle(bounds.Center.X - size / 2, bounds.Y + (bounds.Contains(mouse) ? 0 : 4), size, size);
             Art.Fill(b, new Rectangle(icon.X + 8, bounds.Y + size + 4, size - 16, 4), Color.Black * 0.3f);
             app.Icon(b, icon);
-            Art.Label(b, app.Name, Game1.smallFont, new Rectangle(bounds.X, bounds.Y + size + 12, bounds.Width, 32));
+            Art.Label(b, app.Name, Game1.smallFont, new Rectangle(bounds.X, bounds.Y + size + 12, bounds.Width, this.Compact ? 26 : 32), this.Compact ? 0.78f : 1f);
         }
     }
 }

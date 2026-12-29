@@ -74,8 +74,13 @@ public sealed class CalendarScreen : Screen
             if (day == this.Day || cell.Contains(mouse))
                 Art.Fill(b, cell, this.Accent * 0.2f);
             b.DrawString(font, day.ToString(), new Vector2(cell.X + 4, cell.Y), today ? Theme.Good : Theme.Ink);
-            DayEvent? withIcon = events.FirstOrDefault(e => e.Icon != null);
-            withIcon?.Icon!(b, new Rectangle(cell.Right - 38, cell.Bottom - 38, 36, 36));
+            // Puede coincidir más de una cosa: abajo a la derecha, abajo a la izquierda y, si cabe, arriba.
+            int half = cell.Width / 2, height = System.Math.Min(34, cell.Height - 2), slot = 0;
+            foreach (DayEvent e in events.Where(e => e.Icon != null).Take(cell.Height >= 70 ? 3 : cell.Height >= 56 ? 2 : 1))
+            {
+                e.Icon!(b, new Rectangle(slot == 1 ? cell.X : cell.Right - half, slot == 2 ? cell.Y : cell.Bottom - height - 1, half, height));
+                slot++;
+            }
         }
 
         int y = this.Cell(28).Bottom + 10;
@@ -88,7 +93,9 @@ public sealed class CalendarScreen : Screen
         {
             if (y + font.LineSpacing > this.Area.Bottom)
                 break;
-            b.DrawString(font, Art.Shorten(e.Text, font, this.Area.Width - 28), new Vector2(this.Area.X + 14, y), Theme.Ink);
+            e.Icon?.Invoke(b, new Rectangle(this.Area.X + 12, y, 32, font.LineSpacing));
+            int left = e.Icon == null ? 14 : 52;
+            b.DrawString(font, Art.Shorten(e.Text, font, this.Area.Width - left - 14), new Vector2(this.Area.X + left, y), Theme.Ink);
             y += font.LineSpacing;
         }
     }
