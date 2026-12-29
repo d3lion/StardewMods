@@ -1,7 +1,7 @@
 {
   "Name": "Cocina exterior",
   "Author": "d3lion",
-  "Version": "1.1.0",
+  "Version": "1.2.0",
   "Description": "Robin construye en tu granja una cocina al aire libre con su propia nevera.",
   "UniqueID": "d3lion.StardewCocina",
   "EntryDll": "StardewCocina.dll",

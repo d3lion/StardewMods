@@ -126,15 +126,12 @@ public static class Kitchen
                 HomeFridges[home.fridge.Value.GetMutex()] = home;
     }
 
-    /// <summary>De noche alumbran el fuego del horno y los dos farolillos.</summary>
+    /// <summary>De noche alumbran el fuego del horno.</summary>
     private static void AddLights(Building building)
     {
         Vector2 corner = new(building.tileX.Value * 64, (building.tileY.Value + building.tilesHigh.Value) * 64 - 96 * 4);
-        foreach ((int x, int y, float radius) in new[] { (15, 82, 1.5f), (27, 41, 1f), (61, 41, 1f) })
-        {
-            string id = $"{LightPrefix}{building.id.Value}_{x}";
-            Game1.currentLightSources[id] = new LightSource(id, LightSource.lantern, corner + new Vector2(x, y) * 4, radius, new Color(0, 60, 130));
-        }
+        string id = LightPrefix + building.id.Value;
+        Game1.currentLightSources[id] = new LightSource(id, LightSource.lantern, corner + new Vector2(32, 78) * 4, 2f, new Color(0, 60, 130));
     }
 
     /// <summary>El juego no atiende los bloqueos de los cofres de edificios ni los de una casa vacía: se hace aquí.</summary>
