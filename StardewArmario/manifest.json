@@ -1,7 +1,7 @@
 {
   "Name": "Armario",
   "Author": "d3lion",
-  "Version": "1.1.0",
+  "Version": "1.2.0",
   "Description": "Un armario que te regala Robin: guarda conjuntos de equipo y herramientas con nombre y cámbiate con un clic.",
   "UniqueID": "d3lion.StardewArmario",
   "EntryDll": "StardewArmario.dll",
