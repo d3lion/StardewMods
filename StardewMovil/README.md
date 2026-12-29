@@ -17,12 +17,14 @@ La tienda explica para qué sirve cada una; toca una app para ver todo lo que ha
 | App | Precio | Qué muestra |
 |---|---|---|
 | Notas | Gratis | Tu [Bloc de Notas](../StardewBlocNotas/), si lo tienes instalado |
-| Calendario | 500 o | Cumpleaños y festivales |
+| Calendario | 500 o | Cumpleaños, festivales y visitas del librero |
 | Horarios | 750 o | Qué tiendas están abiertas y quién atiende |
 | Carpintería | 1.000 o | Precios, materiales y horario de Robin |
 | IPTV | 1.250 o | Los programas de la tele del día |
 | Agricultura | 1.500 o | Cultivos, flores, árboles, plantas silvestres y setas: fases, estaciones, precios, dónde comprar la semilla, qué plantar hoy y una guía básica |
 | Combate | 1.500 o | Monstruos por zona: vida, daño, defensa, botín y cómo vencerlos; objetivos del gremio y una guía básica |
+| Equipo | 1.500 o | Anillos, botas y amuletos: qué hacen, cómo se consiguen, lo que llevas puesto y qué ponerse para cada actividad |
+| Cocina | 1.500 o | Recetas y comidas: ingredientes, efectos, cómo aprenderlas, qué puedes cocinar ya y qué comer para cada actividad |
 | Peces, Minerales, Vecinos | 1.500 o cada una | Enciclopedias |
 
 ## Personalizar

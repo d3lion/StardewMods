@@ -58,12 +58,14 @@ public static class Art
     }
 
     /// <summary>Texto claro sobre una etiqueta oscura, legible en cualquier fondo de pantalla.</summary>
-    public static void Label(SpriteBatch b, string text, SpriteFont font, Rectangle area)
+    public static void Label(SpriteBatch b, string text, SpriteFont font, Rectangle area, float scale = 1f)
     {
-        int width = (int)font.MeasureString(text).X + 20;
+        Vector2 size = font.MeasureString(text) * scale;
+        int width = (int)(size.X + 20 * scale);
         Rounded(b, new Rectangle(area.Center.X - width / 2, area.Y, width, area.Height), new Color(34, 26, 52) * 0.72f, 2);
-        Centered(b, text, font, area, Color.White);
+        b.DrawString(font, text, new Vector2((int)(area.Center.X - size.X / 2), (int)(area.Center.Y - size.Y / 2) + 2), Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
     }
+
     /// <summary>Flecha del juego. La fuente no sirve: dibuja "&lt;" como un corazón.</summary>
     public static void Arrow(SpriteBatch b, bool left, Rectangle area) =>
         b.Draw(Game1.mouseCursors, new Rectangle(area.Center.X - 12, area.Center.Y - 11, 24, 22), new Rectangle(left ? 352 : 365, 495, 12, 11), Color.White);
@@ -98,6 +100,20 @@ public static class Art
     public static void Coin(SpriteBatch b, Rectangle area) => Fit(b, Game1.mouseCursors, new Rectangle(193, 373, 9, 10), area);
 
     public static Action<SpriteBatch, Rectangle> Face(NPC npc) => (b, area) => Fit(b, npc.Sprite.Texture, npc.getMugShotSourceRect(), area);
+
+    /// <summary>Banderines de festival, animados como en el calendario del juego.</summary>
+    public static Action<SpriteBatch, Rectangle> Festival()
+    {
+        Texture2D billboard = Game1.content.Load<Texture2D>("LooseSprites\\Billboard");
+        return (b, area) => Fit(b, billboard, new Rectangle(1 + (int)(Game1.currentGameTime.TotalGameTime.TotalMilliseconds % 600 / 100) * 14, 398, 14, 12), area);
+    }
+
+    /// <summary>Estrella de los eventos que duran varios días, como el mercado nocturno.</summary>
+    public static void Star(SpriteBatch b, Rectangle area) => Fit(b, Game1.mouseCursors, new Rectangle(346, 392, 8, 8), area);
+
+    public static void FishingDerby(SpriteBatch b, Rectangle area) => Fit(b, Game1.mouseCursors_1_6, new Rectangle(103, 2, 10, 11), area);
+
+    public static void Bookseller(SpriteBatch b, Rectangle area) => Fit(b, Game1.mouseCursors_1_6, new Rectangle(71, 63, 8, 15), area);
 
     public static void Centered(SpriteBatch b, string text, SpriteFont font, Rectangle area, Color color)
     {

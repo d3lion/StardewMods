@@ -1,7 +1,7 @@
 {
   "Name": "Móvil del Valle",
   "Author": "d3lion",
-  "Version": "1.2.0",
+  "Version": "1.3.0",
   "Description": "Una tienda de electrónica en la montaña, un vecino nuevo y un móvil con apps.",
   "UniqueID": "d3lion.StardewMovil",
   "EntryDll": "StardewMovil.dll",

@@ -62,8 +62,24 @@ public sealed class Row
         RowKind.Button => 64,
         RowKind.Picture => this.PictureHeight + 10,
         RowKind.Card => Math.Max(CardIcon + 30, 56 + this.Lines.Count * Game1.smallFont.LineSpacing),
-        _ => 80,
+        _ => 80 + (Math.Max(1, this.TextLines.Count) - 1 + Math.Max(1, this.SubLines.Count) - 1) * Game1.smallFont.LineSpacing,
     };
+
+    /// <summary>Título y detalle de una fila <see cref="RowKind.Item"/>, partidos si no caben en una línea.</summary>
+    public IReadOnlyList<string> TextLines { get; private set; } = Array.Empty<string>();
+    public IReadOnlyList<string> SubLines { get; private set; } = Array.Empty<string>();
+
+    internal void Fit(int rowWidth)
+    {
+        if (this.Kind != RowKind.Item)
+            return;
+        int width = rowWidth - 22 - (this.Icon == null ? 0 : 60) - (this.Right == null ? 0 : (int)Game1.smallFont.MeasureString(this.Right).X + 10);
+        this.TextLines = Split(this.Text, width);
+        this.SubLines = this.Sub == null ? Array.Empty<string>() : Split(this.Sub, width);
+    }
+
+    private static IReadOnlyList<string> Split(string text, int width) =>
+        Game1.smallFont.MeasureString(text).X <= width ? new[] { text } : Art.Wrap(text, width - 16).Select(line => line.TrimEnd()).ToList();
 
     public const int CardIcon = 72;
 
@@ -113,6 +129,8 @@ public sealed class RowsScreen : Screen
     public override void Refresh()
     {
         this.Rows = this.Build(this).ToList();
+        foreach (Row row in this.Rows)
+            row.Fit(this.Area.Width - Pad * 2 - 8);
         this.ContentHeight = this.Rows.Sum(r => r.Height) + Pad * 2;
         this.Scroll(0);
     }
@@ -234,7 +252,7 @@ public sealed class RowsScreen : Screen
         int left = r.X + 10;
         if (row.Icon != null)
         {
-            row.Icon(b, new Rectangle(left, r.Y + 11, 48, 48));
+            row.Icon(b, new Rectangle(left, r.Center.Y - 24, 48, 48));
             left += 60;
         }
         int right = r.Right - 12;
@@ -245,13 +263,17 @@ public sealed class RowsScreen : Screen
             b.DrawString(font, row.Right, new Vector2(right, (int)(r.Center.Y - size.Y / 2) + 2), row.RightColor ?? Theme.Ink * 0.7f);
             right -= 10;
         }
-        string text = Art.Shorten(row.Text, font, right - left);
-        if (row.Sub == null)
-            b.DrawString(font, text, new Vector2(left, (int)(r.Center.Y - font.LineSpacing / 2f) + 2), ink);
-        else
+        int y = row.Sub == null ? (int)(r.Center.Y - row.TextLines.Count * font.LineSpacing / 2f) + 2 : r.Y + 6;
+        foreach (string line in row.TextLines)
         {
-            b.DrawString(font, text, new Vector2(left, r.Y + 6), ink);
-            b.DrawString(font, Art.Shorten(row.Sub, font, right - left), new Vector2(left, r.Y + 33), ink * 0.65f);
+            b.DrawString(font, Art.Shorten(line, font, right - left), new Vector2(left, y), ink);
+            y += font.LineSpacing;
+        }
+        y += 27 - font.LineSpacing;
+        foreach (string line in row.SubLines)
+        {
+            b.DrawString(font, Art.Shorten(line, font, right - left), new Vector2(left, y), ink * 0.65f);
+            y += font.LineSpacing;
         }
     }
 

@@ -155,6 +155,8 @@ public static class GameData
         DoorCache.Clear();
         Apps.PlantData.Clear();
         Apps.MonsterData.Clear();
+        Apps.FoodData.Clear();
+        Apps.GearData.Clear();
     }
 
     public static string PlaceName(string map)
@@ -360,7 +362,7 @@ public static class GameData
         Dictionary<string, string> festivals = DataLoader.Festivals_FestivalDates(Game1.content);
         for (int day = 1; day <= 28; day++)
             if (festivals.TryGetValue($"{Utility.getSeasonKey(season)}{day}", out string? name))
-                Add(day, new DayEvent(name, true, null));
+                Add(day, new DayEvent(name, true, Art.Festival()));
 
         foreach ((string id, PassiveFestivalData data) in DataLoader.PassiveFestivals(Game1.content))
         {
@@ -370,7 +372,7 @@ public static class GameData
             if (name.Length == 0)
                 name = id switch { "TroutDerby" => "Concurso de truchas", "SquidFest" => "Festival del calamar", _ => id };
             for (int day = data.StartDay; day <= data.EndDay; day++)
-                Add(day, new DayEvent(name, true, null));
+                Add(day, new DayEvent(name, true, id is "TroutDerby" or "SquidFest" ? Art.FishingDerby : Art.Star));
         }
 
         foreach (NPC npc in KnownVillagers())
@@ -379,7 +381,7 @@ public static class GameData
 
         if (season == Game1.season)
             foreach (int day in Utility.getDaysOfBooksellerThisSeason())
-                Add(day, new DayEvent("Viene la librera", false, null));
+                Add(day, new DayEvent("Viene el librero", false, Art.Bookseller));
         return days;
     }
 
