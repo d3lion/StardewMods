@@ -12,10 +12,10 @@ namespace StardewRiego;
 internal sealed class Pipes
 {
     private const int Scale = 4, SprayTime = 3000, DropTime = 600;
-    private const float Opacity = 0.9f;
     private static readonly Rectangle Horizontal = new(0, 0, 16, 6), Vertical = new(16, 0, 6, 16), Joint = new(24, 0, 10, 10), Head = new(40, 0, 16, 14);
 
     private readonly bool Visible;
+    private readonly float Opacity;
     private readonly List<Point> Soil = new();
     private Rectangle Bed;
 
@@ -23,7 +23,11 @@ internal sealed class Pipes
     private int SprayDay = -1;
     private double SprayStart = double.MinValue;
 
-    public Pipes(bool visible) => this.Visible = visible;
+    public Pipes(bool visible, int opacity)
+    {
+        this.Visible = visible;
+        this.Opacity = opacity / 100f;
+    }
 
     public void Reset() => this.SprayDay = -1;
 
@@ -85,7 +89,7 @@ internal sealed class Pipes
         {
             source.Width = width;
             source.Height = height;
-            b.Draw(texture, Game1.GlobalToLocal(Game1.viewport, new Vector2(x, y)), source, Color.White * Opacity, 0f, Vector2.Zero, Scale, SpriteEffects.None, 1f);
+            b.Draw(texture, Game1.GlobalToLocal(Game1.viewport, new Vector2(x, y)), source, Color.White * this.Opacity, 0f, Vector2.Zero, Scale, SpriteEffects.None, 1f);
         }
     }
 

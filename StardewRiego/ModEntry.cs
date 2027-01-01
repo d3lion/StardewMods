@@ -32,7 +32,7 @@ public sealed class ModEntry : Mod
     {
         Config = helper.ReadConfig<ModConfig>();
         Config.Normalize();
-        this.Pipes = new Pipes(Config.MostrarTuberias);
+        this.Pipes = new Pipes(Config.MostrarTuberias, Config.OpacidadTuberias);
 
         helper.Events.Content.AssetRequested += OnAssetRequested;
         helper.Events.GameLoop.DayStarted += (_, _) => this.WaterAll();

@@ -1,7 +1,7 @@
 {
   "Name": "Riego de techo",
   "Author": "d3lion",
-  "Version": "1.0.0",
+  "Version": "1.1.0",
   "Description": "Robin instala regaderas de iridio en el techo del invernadero: riegan solas todas las parcelas cada mañana.",
   "UniqueID": "d3lion.StardewRiego",
   "EntryDll": "StardewRiego.dll",
