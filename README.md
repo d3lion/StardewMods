@@ -13,6 +13,7 @@ Mis mods para Stardew Valley 1.6, en español.
 | [Cocina exterior](StardewCocina/) | Robin construye en tu granja una cocina al aire libre con su propia nevera. |
 | [Permiso](StardewPermiso/) | Pulsa B para pedir a un vecino o a tu mascota que se aparte cuando te corta el paso. |
 | [Riego de techo](StardewRiego/) | Robin instala regaderas de iridio en el techo del invernadero: riegan solas todas las parcelas cada mañana. |
+| [Ascensor de la Caverna Calavera](StardewAscensor/) | Robin arregla un ascensor en la Caverna Calavera, con una parada cada 5 niveles ya alcanzados. |
 
 Son independientes: puedes instalar uno solo. Si tienes el bloc y el móvil, el bloc aparece también como app del móvil.
 

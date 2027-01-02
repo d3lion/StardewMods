@@ -4,7 +4,7 @@
 #   mods.json                 la lista que lee el instalador general
 # También actualiza actualizaciones.json, con el que SMAPI avisa de versiones nuevas.
 $ErrorActionPreference = 'Stop'
-$projects = 'StardewBlocNotas', 'StardewMovil', 'StardewTrasplante', 'StardewSilbido', 'BiggerBackpack', 'StardewArmario', 'StardewCocina', 'StardewPermiso', 'StardewRiego'
+$projects = 'StardewBlocNotas', 'StardewMovil', 'StardewTrasplante', 'StardewSilbido', 'BiggerBackpack', 'StardewArmario', 'StardewCocina', 'StardewPermiso', 'StardewRiego', 'StardewAscensor'
 $dist = "$PSScriptRoot\dist"
 $stage = "$dist\preparacion"
 $page = 'https://github.com/d3lion/StardewMods/releases/latest'
