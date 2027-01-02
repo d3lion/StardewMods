@@ -81,6 +81,15 @@
                                                                   "Version":  "1.1.0"
                                                               }
                                                           ]
-                                         }
+                                         },
+                 "d3lion.StardewAscensor":  {
+                                                "Name":  "Ascensor de la Caverna Calavera",
+                                                "ModPageUrl":  "https://github.com/d3lion/StardewMods/releases/latest",
+                                                "Versions":  [
+                                                                 {
+                                                                     "Version":  "1.0.0"
+                                                                 }
+                                                             ]
+                                            }
              }
 }
