@@ -1,0 +1,10 @@
+{
+  "Name": "Ascensor de la Caverna Calavera",
+  "Author": "d3lion",
+  "Version": "1.0.0",
+  "Description": "Robin arregla el viejo ascensor de la Caverna Calavera, con una parada cada 5 niveles ya alcanzados.",
+  "UniqueID": "d3lion.StardewAscensor",
+  "EntryDll": "StardewAscensor.dll",
+  "MinimumApiVersion": "4.1.0",
+  "UpdateKeys": [ "UpdateManifest:https://raw.githubusercontent.com/d3lion/StardewMods/main/actualizaciones.json@d3lion.StardewAscensor" ]
+}
